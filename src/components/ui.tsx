@@ -1,10 +1,12 @@
 /**
- * Small, unstyled-ish building blocks shared by every feature.
- * Visual design will be replaced later; keep these props-driven and dumb.
+ * Small building blocks shared by every feature. Props-driven and dumb;
+ * their own built-in text (badges, "All", "Loading…") follows the UI language.
  */
 import type { ReactNode } from 'react';
 import type { DataSource, PriceBasis, ServiceStatus } from '@/domain/types';
-import { STATUS_LABEL } from '@/lib/format';
+import type { MessageKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { statusLabel } from '@/lib/format';
 import type { AsyncState } from '@/hooks/useAsync';
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
@@ -25,41 +27,44 @@ export function Card({ children }: { children: ReactNode }) {
 
 /** Makes the origin of a listing obvious: demo data vs. real but unconfirmed. */
 export function SourceBadge({ source }: { source: DataSource }) {
+  const { t } = useLanguage();
   return source === 'sample' ? (
-    <span className="badge badge-neutral" title="Fictional demo data">
-      Sample data
+    <span className="badge badge-neutral" title={t('badge.sampleTitle')}>
+      {t('badge.sample')}
     </span>
   ) : (
-    <span className="badge badge-neutral" title="Real facility from public sources; details not yet confirmed">
-      Public listing
+    <span className="badge badge-neutral" title={t('badge.publicTitle')}>
+      {t('badge.public')}
     </span>
   );
 }
 
-const PRICE_BASIS: Record<PriceBasis, { label: string; title: string }> = {
-  published: { label: 'Published', title: 'From a real published price list' },
-  estimated: { label: 'Estimated', title: 'Filler estimate based on real published prices — not a quote' },
-  sample: { label: 'Sample', title: 'Fictional demo price' },
+const PRICE_BASIS: Record<PriceBasis, { label: MessageKey; title: MessageKey }> = {
+  published: { label: 'badge.pricePublished', title: 'badge.pricePublishedTitle' },
+  estimated: { label: 'badge.priceEstimated', title: 'badge.priceEstimatedTitle' },
+  sample: { label: 'badge.priceSample', title: 'badge.priceSampleTitle' },
 };
 
 /** Small label next to every price saying where it came from. */
 export function PriceBasisBadge({ basis }: { basis: PriceBasis }) {
+  const { t } = useLanguage();
   const { label, title } = PRICE_BASIS[basis];
   return (
-    <span className={`badge ${basis === 'published' ? 'badge-ok' : 'badge-neutral'}`} title={title}>
-      {label}
+    <span className={`badge ${basis === 'published' ? 'badge-ok' : 'badge-neutral'}`} title={t(title)}>
+      {t(label)}
     </span>
   );
 }
 
 export function VerifiedBadge({ verified }: { verified: boolean }) {
+  const { t } = useLanguage();
   return verified ? (
-    <span className="badge badge-ok" title="Verified by Arunika">
-      ✔ Verified
+    <span className="badge badge-ok" title={t('badge.verifiedTitle')}>
+      {t('badge.verified')}
     </span>
   ) : (
-    <span className="badge badge-warn" title="Not yet verified">
-      Unverified
+    <span className="badge badge-warn" title={t('badge.unverifiedTitle')}>
+      {t('badge.unverified')}
     </span>
   );
 }
@@ -68,7 +73,8 @@ export function StatusBadge({ status }: { status: ServiceStatus }) {
   const cls = { available: 'badge-ok', limited: 'badge-warn', unavailable: 'badge-bad', unknown: 'badge-neutral' }[
     status
   ];
-  return <span className={`badge ${cls}`}>{STATUS_LABEL[status]}</span>;
+  useLanguage(); // re-render on language change
+  return <span className={`badge ${cls}`}>{statusLabel(status)}</span>;
 }
 
 export function Tag({ children }: { children: ReactNode }) {
@@ -81,8 +87,9 @@ export function EmptyState({ message }: { message: string }) {
 
 /** Renders loading / error / content for an AsyncState. */
 export function AsyncView<T>({ state, children }: { state: AsyncState<T>; children: (data: T) => ReactNode }) {
-  if (state.error) return <p className="error">Something went wrong: {state.error.message}</p>;
-  if (state.loading && state.data === undefined) return <p className="muted">Loading…</p>;
+  const { t } = useLanguage();
+  if (state.error) return <p className="error">{t('common.error', { message: state.error.message })}</p>;
+  if (state.loading && state.data === undefined) return <p className="muted">{t('common.loading')}</p>;
   if (state.data === undefined) return null;
   return <>{children(state.data)}</>;
 }
@@ -101,11 +108,12 @@ export function SelectField(props: {
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <label className="field">
       <span>{props.label}</span>
       <select value={props.value} onChange={(e) => props.onChange(e.target.value)}>
-        <option value="">{props.placeholder ?? 'All'}</option>
+        <option value="">{props.placeholder ?? t('common.all')}</option>
         {props.options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -151,12 +159,13 @@ export function CheckboxField(props: { label: string; checked: boolean; onChange
 }
 
 export function FilterBar({ children, onClear }: { children: ReactNode; onClear?: () => void }) {
+  const { t } = useLanguage();
   return (
     <section className="filter-bar">
       {children}
       {onClear && (
         <button type="button" className="link" onClick={onClear}>
-          Clear filters
+          {t('common.clearFilters')}
         </button>
       )}
     </section>

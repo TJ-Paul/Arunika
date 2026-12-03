@@ -1,4 +1,8 @@
 import type { MessageKey } from './en';
+import { maternalBn } from './messages/maternal';
+import { nearbyBn } from './messages/nearby';
+import { directoryBn } from './messages/directory';
+import { personalBn } from './messages/personal';
 
 /**
  * Bangla UI text. Typed as Record<MessageKey, string>, so a missing
@@ -80,5 +84,53 @@ export const bn: Record<MessageKey, string> = {
   'home.lensHint': 'ম্যাপের উপর কাচের লেন্সটি টেনে দেখুন',
   'home.quick': 'দ্রুত খুঁজুন',
 
+  'common.all': 'সব',
+  'common.any': 'যেকোনো',
+  'common.loading': 'লোড হচ্ছে…',
+  'common.error': 'কিছু একটা সমস্যা হয়েছে: {message}',
+  'common.clearFilters': 'ফিল্টার মুছুন',
+  'common.division': 'বিভাগ',
+  'common.district': 'জেলা',
+  'common.search': 'খুঁজুন',
+  'common.viewDetails': 'বিস্তারিত দেখুন',
+  'common.results': '{n}টি ফলাফল',
+  'common.back': 'ফিরে যান',
+  'common.save': 'সংরক্ষণ করুন',
+  'common.cancel': 'বাতিল',
+  'badge.sample': 'নমুনা তথ্য',
+  'badge.sampleTitle': 'কাল্পনিক ডেমো তথ্য',
+  'badge.public': 'পাবলিক তালিকা',
+  'badge.publicTitle': 'সরকারি/পাবলিক উৎস থেকে নেওয়া আসল প্রতিষ্ঠান; বিস্তারিত এখনো যাচাই হয়নি',
+  'badge.pricePublished': 'প্রকাশিত দাম',
+  'badge.pricePublishedTitle': 'আসল প্রকাশিত মূল্যতালিকা থেকে',
+  'badge.priceEstimated': 'আনুমানিক দাম',
+  'badge.priceEstimatedTitle': 'আসল প্রকাশিত দামের ভিত্তিতে আনুমানিক — চূড়ান্ত দাম নয়',
+  'badge.priceSample': 'নমুনা দাম',
+  'badge.priceSampleTitle': 'কাল্পনিক ডেমো দাম',
+  'badge.verified': '✔ যাচাইকৃত',
+  'badge.verifiedTitle': 'অরুণিকা যাচাই করেছে',
+  'badge.unverified': 'যাচাই হয়নি',
+  'badge.unverifiedTitle': 'এখনো যাচাই করা হয়নি',
+  'compare.add': '+ তুলনায় যোগ করুন',
+  'compare.added': '✓ তুলনায় আছে',
+  'location.title': 'অবস্থান',
+  'location.approx': 'আনুমানিক: {district} জেলার কেন্দ্রে দেখানো হয়েছে।',
+  'location.directions': 'Google Maps-এ পথ দেখুন ↗',
+  'location.find': 'Google Maps-এ খুঁজুন ↗',
+  'location.findLower': 'Google Maps-এ খুঁজুন ↗',
+
+  'map.locate': 'আমার অবস্থান দেখান',
+  'map.youAreHere': 'আপনি এখানে',
+  'map.searchingHere': 'এই জায়গার আশেপাশে খোঁজা হচ্ছে',
+
+  'nav.main': 'প্রধান মেনু',
+  'nav.homeAria': 'অরুণিকা হোম',
+
+  'common.loadFailed': 'অ্যাপের তথ্য লোড করা যায়নি: {message}',
+
   'footer.disclaimer': 'প্রোটোটাইপ · চিকিৎসার কাজে ব্যবহারের জন্য নয় · কোন তথ্য আসল তা লেবেলে দেখুন',
+  ...maternalBn,
+  ...nearbyBn,
+  ...directoryBn,
+  ...personalBn,
 };

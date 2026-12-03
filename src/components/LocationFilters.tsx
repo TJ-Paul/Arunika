@@ -1,7 +1,10 @@
 import { useLookups } from '@/app/LookupsContext';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
 import { SelectField } from './ui';
 
-const toOptions = (values: string[]) => values.map((v) => ({ value: v, label: v }));
+/** Values stay English (they're the filter IDs in the URL); labels follow the UI language. */
+const toOptions = (values: string[]) => values.map((v) => ({ value: v, label: placeName(v) }));
 
 /**
  * Division + district dropdowns, reused by every directory.
@@ -14,6 +17,7 @@ export function LocationFilters(props: {
   onChange: (updates: { division?: string; district?: string }) => void;
 }) {
   const { districtsByDivision } = useLookups();
+  const { t } = useLanguage();
   const divisions = Object.keys(districtsByDivision).sort();
   const districts = props.division
     ? (districtsByDivision[props.division] ?? [])
@@ -22,7 +26,7 @@ export function LocationFilters(props: {
   return (
     <>
       <SelectField
-        label="Division"
+        label={t('common.division')}
         value={props.division}
         options={toOptions(divisions)}
         onChange={(division) => {
@@ -31,7 +35,7 @@ export function LocationFilters(props: {
         }}
       />
       <SelectField
-        label="District"
+        label={t('common.district')}
         value={props.district}
         options={toOptions(districts)}
         onChange={(district) => props.onChange({ district })}

@@ -1,3 +1,8 @@
+import { maternalEn } from './messages/maternal';
+import { nearbyEn } from './messages/nearby';
+import { directoryEn } from './messages/directory';
+import { personalEn } from './messages/personal';
+
 /** English UI text. The source of truth: every key here must exist in bn.ts. */
 export const en = {
   'nav.mother': 'Mother & Baby',
@@ -75,7 +80,55 @@ export const en = {
   'home.lensHint': 'Drag the glass lens over the map',
   'home.quick': 'Quick search',
 
+  'common.all': 'All',
+  'common.any': 'Any',
+  'common.loading': 'Loading…',
+  'common.error': 'Something went wrong: {message}',
+  'common.clearFilters': 'Clear filters',
+  'common.division': 'Division',
+  'common.district': 'District',
+  'common.search': 'Search',
+  'common.viewDetails': 'View details',
+  'common.results': '{n} result(s)',
+  'common.back': 'Back',
+  'common.save': 'Save',
+  'common.cancel': 'Cancel',
+  'badge.sample': 'Sample data',
+  'badge.sampleTitle': 'Fictional demo data',
+  'badge.public': 'Public listing',
+  'badge.publicTitle': 'Real facility from public sources; details not yet confirmed',
+  'badge.pricePublished': 'Published',
+  'badge.pricePublishedTitle': 'From a real published price list',
+  'badge.priceEstimated': 'Estimated',
+  'badge.priceEstimatedTitle': 'Filler estimate based on real published prices — not a quote',
+  'badge.priceSample': 'Sample',
+  'badge.priceSampleTitle': 'Fictional demo price',
+  'badge.verified': '✔ Verified',
+  'badge.verifiedTitle': 'Verified by Arunika',
+  'badge.unverified': 'Unverified',
+  'badge.unverifiedTitle': 'Not yet verified',
+  'compare.add': '+ Compare',
+  'compare.added': '✓ In compare',
+  'location.title': 'Location',
+  'location.approx': 'Approximate: shown at the centre of {district} district.',
+  'location.directions': 'Directions in Google Maps ↗',
+  'location.find': 'Find on Google Maps ↗',
+  'location.findLower': 'find on Google Maps ↗',
+
+  'map.locate': 'Show my location',
+  'map.youAreHere': 'You are here',
+  'map.searchingHere': 'Searching around this point',
+
+  'nav.main': 'Main',
+  'nav.homeAria': 'Arunika home',
+
+  'common.loadFailed': 'Failed to load app data: {message}',
+
   'footer.disclaimer': 'Prototype · not for medical use · see labels for which data is real',
+  ...maternalEn,
+  ...nearbyEn,
+  ...directoryEn,
+  ...personalEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

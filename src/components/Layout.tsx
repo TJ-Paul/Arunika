@@ -79,13 +79,13 @@ export function Layout() {
 
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="brand" aria-label="Arunika home">
+          <NavLink to="/" className="brand" aria-label={t('nav.homeAria')}>
             <span className="brand-mark" aria-hidden="true" />
             <span>Arunika</span>
           </NavLink>
 
           {/* Laptop/tablet: glass pill nav with a sliding lens */}
-          <GlassTabs className="mainnav hide-phone" label="Main" routeKey={location.pathname}>
+          <GlassTabs className="mainnav hide-phone" label={t('nav.main')} routeKey={location.pathname}>
             {navLinks(NAV)}
           </GlassTabs>
 
@@ -131,7 +131,7 @@ export function Layout() {
       <footer className="footer detail">{t('footer.disclaimer')}</footer>
 
       {/* Phone: floating glass tab bar with a sliding lens + "More" sheet */}
-      <GlassTabs className="tabbar" label="Main" routeKey={`${location.pathname}|${menuOpen}`}>
+      <GlassTabs className="tabbar" label={t('nav.main')} routeKey={`${location.pathname}|${menuOpen}`}>
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}

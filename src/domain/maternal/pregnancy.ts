@@ -35,6 +35,8 @@ export interface AncContact {
   week: number;
   /** What usually happens at this visit (plain language). */
   focus: string;
+  /** The same in simple Bangla. */
+  focusBn: string;
 }
 
 export const ANC_CONTACTS: AncContact[] = [
@@ -42,14 +44,46 @@ export const ANC_CONTACTS: AncContact[] = [
     number: 1,
     week: 12,
     focus: 'Confirm pregnancy, blood group, haemoglobin, urine, blood pressure, start iron-folic acid, Td vaccine',
+    focusBn:
+      'গর্ভ নিশ্চিত করা; রক্তের গ্রুপ, হিমোগ্লোবিন, প্রস্রাব ও রক্তচাপ পরীক্ষা; আয়রন-ফলিক অ্যাসিড শুরু, টিডি টিকা',
   },
-  { number: 2, week: 20, focus: 'Blood pressure, weight, anomaly ultrasound (18–22 weeks)' },
-  { number: 3, week: 26, focus: 'Blood pressure, blood sugar screening (24–28 weeks), haemoglobin' },
-  { number: 4, week: 30, focus: 'Blood pressure, baby’s growth and movements' },
-  { number: 5, week: 34, focus: 'Blood pressure, haemoglobin, plan where to give birth' },
-  { number: 6, week: 36, focus: 'Baby’s position, birth plan and transport ready' },
-  { number: 7, week: 38, focus: 'Blood pressure, signs of labour' },
-  { number: 8, week: 40, focus: 'Check if past due date; plan with doctor' },
+  {
+    number: 2,
+    week: 20,
+    focus: 'Blood pressure, weight, anomaly ultrasound (18–22 weeks)',
+    focusBn: 'রক্তচাপ, ওজন, আলট্রাসনোগ্রাম (১৮–২২ সপ্তাহ)',
+  },
+  {
+    number: 3,
+    week: 26,
+    focus: 'Blood pressure, blood sugar screening (24–28 weeks), haemoglobin',
+    focusBn: 'রক্তচাপ, ডায়াবেটিস পরীক্ষা (২৪–২৮ সপ্তাহ), হিমোগ্লোবিন',
+  },
+  {
+    number: 4,
+    week: 30,
+    focus: 'Blood pressure, baby’s growth and movements',
+    focusBn: 'রক্তচাপ, গর্ভের শিশুর বৃদ্ধি ও নড়াচড়া',
+  },
+  {
+    number: 5,
+    week: 34,
+    focus: 'Blood pressure, haemoglobin, plan where to give birth',
+    focusBn: 'রক্তচাপ, হিমোগ্লোবিন, কোথায় প্রসব হবে তার পরিকল্পনা',
+  },
+  {
+    number: 6,
+    week: 36,
+    focus: 'Baby’s position, birth plan and transport ready',
+    focusBn: 'গর্ভে শিশুর অবস্থান, প্রসবের পরিকল্পনা ও যানবাহন ঠিক করে রাখা',
+  },
+  { number: 7, week: 38, focus: 'Blood pressure, signs of labour', focusBn: 'রক্তচাপ, প্রসব ব্যথার লক্ষণ' },
+  {
+    number: 8,
+    week: 40,
+    focus: 'Check if past due date; plan with doctor',
+    focusBn: 'প্রসবের তারিখ পার হয়েছে কি না দেখা; ডাক্তারের সাথে পরিকল্পনা',
+  },
 ];
 
 export type ContactStatus = 'done' | 'due' | 'upcoming' | 'missed';

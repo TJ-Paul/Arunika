@@ -14,13 +14,18 @@ import {
   VerifiedBadge,
 } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
 import { formatAddress, formatMoney } from '@/lib/format';
 import { services } from '@/services/container';
-import { KIND_LABEL, OWNERSHIP_LABEL } from './labels';
+import { facilityLabel, kindLabel, ownershipLabel, specialtyLabel } from './labels';
 
 export function HospitalDetailPage() {
   const { id = '' } = useParams();
-  const { specialtyName } = useLookups();
+  const { specialties } = useLookups();
+  const { t } = useLanguage();
+  // Specialty names follow the UI language.
+  const specialtyName = (sid: string) => specialtyLabel(specialties, sid);
 
   const state = useAsync(async () => {
     const [hospital, doctors] = await Promise.all([
@@ -34,12 +39,12 @@ export function HospitalDetailPage() {
     <AsyncView state={state}>
       {({ hospital, doctors }) =>
         !hospital ? (
-          <EmptyState message="Hospital not found." />
+          <EmptyState message={t('directory.hospital.notFound')} />
         ) : (
           <>
             <PageHeader
               title={hospital.name}
-              subtitle={`${KIND_LABEL[hospital.kind]} · ${OWNERSHIP_LABEL[hospital.ownership]}`}
+              subtitle={`${kindLabel(hospital.kind)} · ${ownershipLabel(hospital.ownership)}`}
               actions={
                 <>
                   <SourceBadge source={hospital.source} />
@@ -51,10 +56,10 @@ export function HospitalDetailPage() {
 
             <section className="grid-2">
               <Card>
-                <h3>Contact</h3>
+                <h3>{t('directory.hospital.contact')}</h3>
                 <p>{formatAddress(hospital.address)}</p>
                 <p>
-                  {hospital.address.division} Division
+                  {t('directory.divisionName', { name: placeName(hospital.address.division) })}
                   {hospital.contact.phone && (
                     <>
                       {' · '}
@@ -62,12 +67,7 @@ export function HospitalDetailPage() {
                     </>
                   )}
                 </p>
-                {hospital.source === 'public' && (
-                  <p className="muted">
-                    Real facility listed from public sources; not yet confirmed by the facility. Doctors and schedules
-                    shown here are sample data for the demo.
-                  </p>
-                )}
+                {hospital.source === 'public' && <p className="muted">{t('directory.hospital.publicNote')}</p>}
                 {hospital.contact.email && <p>{hospital.contact.email}</p>}
                 {hospital.contact.website && (
                   <p>
@@ -76,22 +76,26 @@ export function HospitalDetailPage() {
                     </a>
                   </p>
                 )}
-                {hospital.beds !== undefined && <p>{hospital.beds} beds</p>}
-                <p>{hospital.hasEmergency ? '24/7 emergency department' : 'No emergency department'}</p>
+                {hospital.beds !== undefined && <p>{t('directory.hospital.beds', { n: hospital.beds })}</p>}
+                <p>
+                  {hospital.hasEmergency ? t('directory.hospital.hasEmergency') : t('directory.hospital.noEmergency')}
+                </p>
                 {hospital.bedChargePerDay !== undefined && (
                   <p>
-                    General bed:{' '}
-                    {hospital.bedChargePerDay === 0 ? 'Free' : `${formatMoney(hospital.bedChargePerDay)}/day`}{' '}
+                    {t('directory.hospital.generalBed')}{' '}
+                    {hospital.bedChargePerDay === 0
+                      ? t('directory.free')
+                      : t('directory.hospital.perDay', { amount: formatMoney(hospital.bedChargePerDay) })}{' '}
                     {hospital.bedChargeBasis && <PriceBasisBadge basis={hospital.bedChargeBasis} />}
                   </p>
                 )}
               </Card>
               <Card>
-                <h3>Facilities</h3>
-                {hospital.facilities.length === 0 && <p className="muted">Not reported yet.</p>}
+                <h3>{t('directory.hospital.facilities')}</h3>
+                {hospital.facilities.length === 0 && <p className="muted">{t('directory.hospital.notReported')}</p>}
                 <div className="tags">
                   {hospital.facilities.map((f) => (
-                    <Tag key={f}>{f}</Tag>
+                    <Tag key={f}>{facilityLabel(f)}</Tag>
                   ))}
                 </div>
               </Card>
@@ -99,12 +103,12 @@ export function HospitalDetailPage() {
 
             <LocationCard provider={hospital} />
 
-            <h2>Departments & service availability</h2>
+            <h2>{t('directory.hospital.departments')}</h2>
             <table className="table">
               <thead>
                 <tr>
-                  <th>Department</th>
-                  <th>Status</th>
+                  <th>{t('directory.hospital.department')}</th>
+                  <th>{t('directory.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,16 +123,16 @@ export function HospitalDetailPage() {
               </tbody>
             </table>
 
-            <h2>Doctors practising here</h2>
+            <h2>{t('directory.hospital.doctorsHere')}</h2>
             {doctors.length === 0 ? (
-              <EmptyState message="No doctors listed for this hospital yet." />
+              <EmptyState message={t('directory.hospital.noDoctors')} />
             ) : (
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Doctor</th>
-                    <th>Specialty</th>
-                    <th>Fee</th>
+                    <th>{t('directory.hospital.doctor')}</th>
+                    <th>{t('directory.hospital.specialty')}</th>
+                    <th>{t('directory.hospital.fee')}</th>
                     <th />
                   </tr>
                 </thead>
@@ -143,7 +147,7 @@ export function HospitalDetailPage() {
                         <td>{specialtyName(d.specialtyId)}</td>
                         <td>{formatMoney(chamber.fee)}</td>
                         <td>
-                          <Link to={`/book/${d.id}?hospital=${hospital.id}`}>Book</Link>
+                          <Link to={`/book/${d.id}?hospital=${hospital.id}`}>{t('directory.hospital.book')}</Link>
                         </td>
                       </tr>
                     );

@@ -10,6 +10,8 @@ import { divIcon, type LatLngExpression } from 'leaflet';
 import { useMemo, useState } from 'react';
 import { GeoJSON, Marker, Polygon, useMapEvents } from 'react-leaflet';
 import type { Position } from 'geojson';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
 import { useBoundaries, type Boundaries } from './useBoundaries';
 
 /** Zoom levels at which each kind of label is shown. */
@@ -53,6 +55,8 @@ export function BangladeshLayers() {
   const boundaries = useBoundaries();
   const [zoom, setZoom] = useState<number>();
   const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  // Division/district labels follow the UI language (re-render on toggle).
+  const { language } = useLanguage();
   const currentZoom = zoom ?? map.getZoom();
 
   // World rectangle with Bangladesh cut out as holes.
@@ -84,9 +88,9 @@ export function BangladeshLayers() {
       {currentZoom <= LABEL_ZOOM.divisionsUntil &&
         boundaries.divisions.features.map((f) => (
           <Marker
-            key={f.properties.name}
+            key={`${f.properties.name}-${language}`}
             position={labelPoint(f)}
-            icon={label(f.properties.name, 'division')}
+            icon={label(placeName(f.properties.name), 'division')}
             interactive={false}
           />
         ))}
@@ -94,9 +98,9 @@ export function BangladeshLayers() {
         currentZoom <= LABEL_ZOOM.districtsUntil &&
         boundaries.districts.features.map((f) => (
           <Marker
-            key={f.properties.name}
+            key={`${f.properties.name}-${language}`}
             position={labelPoint(f)}
-            icon={label(f.properties.name, 'district')}
+            icon={label(placeName(f.properties.name), 'district')}
             interactive={false}
           />
         ))}

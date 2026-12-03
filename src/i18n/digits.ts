@@ -1,4 +1,4 @@
-import type { Language } from './LanguageContext';
+import type { Language } from './runtime';
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 

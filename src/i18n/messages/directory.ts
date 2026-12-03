@@ -1,0 +1,241 @@
+/**
+ * UI text for the directory pages (hospitals, doctors, diagnostic centres, compare).
+ * Keys are prefixed "directory." so modules never clash.
+ * The Bangla object is typed against the English keys, so a missing
+ * translation is a type error.
+ */
+export const directoryEn = {
+  // ---------- Shared bits ----------
+  'directory.free': 'Free',
+  'directory.verifiedOnly': 'Verified only',
+  'directory.status': 'Status',
+  'directory.divisionName': '{name} Division',
+  'directory.fullyBooked': 'Fully booked',
+
+  // ---------- Hospital list ----------
+  'directory.hospitals.title': 'Hospital Directory',
+  'directory.hospitals.subtitle': 'Government, private and NGO hospitals, clinics and medical centres',
+  'directory.hospitals.searchPlaceholder': 'Name or area',
+  'directory.hospitals.department': 'Department',
+  'directory.hospitals.type': 'Type',
+  'directory.hospitals.ownership': 'Ownership',
+  'directory.hospitals.emergency': 'Emergency',
+  'directory.hospitals.empty': 'No hospitals match these filters.',
+  'directory.hospitals.emergencyTag': '24/7 Emergency',
+
+  // ---------- Hospital detail ----------
+  'directory.hospital.notFound': 'Hospital not found.',
+  'directory.hospital.contact': 'Contact',
+  'directory.hospital.publicNote':
+    'Real facility listed from public sources; not yet confirmed by the facility. Doctors and schedules shown here are sample data for the demo.',
+  'directory.hospital.beds': '{n} beds',
+  'directory.hospital.hasEmergency': '24/7 emergency department',
+  'directory.hospital.noEmergency': 'No emergency department',
+  'directory.hospital.generalBed': 'General bed:',
+  'directory.hospital.perDay': '{amount}/day',
+  'directory.hospital.facilities': 'Facilities',
+  'directory.hospital.notReported': 'Not reported yet.',
+  'directory.hospital.departments': 'Departments & service availability',
+  'directory.hospital.department': 'Department',
+  'directory.hospital.doctorsHere': 'Doctors practising here',
+  'directory.hospital.noDoctors': 'No doctors listed for this hospital yet.',
+  'directory.hospital.doctor': 'Doctor',
+  'directory.hospital.specialty': 'Specialty',
+  'directory.hospital.fee': 'Fee',
+  'directory.hospital.book': 'Book',
+
+  // ---------- Doctor list ----------
+  'directory.doctors.title': 'Specialist Doctors',
+  'directory.doctors.subtitle': 'BMDC-registered doctors, their chambers and consultation fees',
+  'directory.doctors.searchPlaceholder': 'Name, degree or BMDC no.',
+  'directory.doctors.specialty': 'Specialty',
+  'directory.doctors.hospital': 'Hospital',
+  'directory.doctors.fee': 'Fee',
+  'directory.doctors.feeUpTo': 'Up to {amount}',
+  'directory.doctors.empty': 'No doctors match these filters.',
+  'directory.doctors.yearsExp': '{n} yrs experience',
+  'directory.doctors.bmdcShort': 'BMDC Reg. {no}',
+  'directory.doctors.bookAppointment': 'Book appointment',
+
+  // ---------- Doctor detail ----------
+  'directory.doctor.notFound': 'Doctor not found.',
+  'directory.doctor.bmdc': 'BMDC Registration:',
+  'directory.doctor.yearsExp': '{n} years of experience',
+  'directory.doctor.chambers': 'Chambers & schedule',
+  'directory.doctor.nextAvailable': 'Next available:',
+  'directory.doctor.fullyBookedWeek': 'Fully booked this week',
+  'directory.doctor.bookHere': 'Book here',
+
+  // ---------- Diagnostic list ----------
+  'directory.diagnostics.title': 'Diagnostic Centres',
+  'directory.diagnostics.subtitle': 'Labs and imaging centres with published test prices and report times',
+  'directory.diagnostics.searchPlaceholder': 'Name or area',
+  'directory.diagnostics.test': 'Test',
+  'directory.diagnostics.empty': 'No diagnostic centres match these filters.',
+  'directory.diagnostics.reportIn': 'report in {time}',
+  'directory.diagnostics.currentlyUnavailable': 'currently unavailable',
+  'directory.diagnostics.testsOffered': '{n} tests offered',
+  'directory.diagnostics.viewTests': 'View tests & prices',
+
+  // ---------- Diagnostic detail ----------
+  'directory.diagnostic.notFound': 'Diagnostic centre not found.',
+  'directory.diagnostic.testsPrices': 'Tests & prices',
+  'directory.diagnostic.test': 'Test',
+  'directory.diagnostic.price': 'Price',
+  'directory.diagnostic.reportTime': 'Report time (est.)',
+
+  // ---------- Compare ----------
+  'directory.compare.title': 'Compare',
+  'directory.compare.subtitle': 'Compare up to {n} providers side by side using their published information',
+  'directory.compare.clear': 'Clear',
+  'directory.compare.tabHospitals': 'Hospitals',
+  'directory.compare.tabDoctors': 'Doctors',
+  'directory.compare.tabDiagnostics': 'Diagnostic centres',
+  'directory.compare.emptyHospitals': 'Nothing selected. Use “+ Compare” in the hospital directory.',
+  'directory.compare.emptyDoctors': 'Nothing selected. Use “+ Compare” in the doctor directory.',
+  'directory.compare.emptyDiagnostics': 'Nothing selected. Use “+ Compare” in the diagnostic centre directory.',
+  'directory.compare.browseHospitals': 'Browse more hospitals →',
+  'directory.compare.browseDoctors': 'Browse more doctors →',
+  'directory.compare.browseDiagnostics': 'Browse more diagnostic centres →',
+  'directory.compare.priceNote':
+    'Prices shown are those published by providers and may change. They are not a final bill.',
+  'directory.compare.remove': 'Remove',
+  // Row labels
+  'directory.compare.data': 'Data',
+  'directory.compare.verified': 'Verified',
+  'directory.compare.type': 'Type',
+  'directory.compare.location': 'Location',
+  'directory.compare.emergency': 'Emergency',
+  'directory.compare.emergencyYes': 'Yes, 24/7',
+  'directory.compare.emergencyNo': 'No',
+  'directory.compare.bedCharge': 'Bed charge / day',
+  'directory.compare.departments': 'Departments',
+  'directory.compare.facilities': 'Facilities',
+  'directory.compare.specialty': 'Specialty',
+  'directory.compare.qualifications': 'Qualifications',
+  'directory.compare.experience': 'Experience',
+  'directory.compare.years': '{n} years',
+  'directory.compare.bmdc': 'BMDC Reg.',
+  'directory.compare.chambers': 'Chambers & fee',
+  'directory.compare.nextAvailable': 'Next available',
+  'directory.compare.notOffered': 'Not offered',
+  'directory.compare.unavailable': '(unavailable)',
+} as const;
+
+export const directoryBn: Record<keyof typeof directoryEn, string> = {
+  // ---------- Shared bits ----------
+  'directory.free': 'বিনামূল্যে',
+  'directory.verifiedOnly': 'শুধু যাচাই করা',
+  'directory.status': 'অবস্থা',
+  'directory.divisionName': '{name} বিভাগ',
+  'directory.fullyBooked': 'সব সিরিয়াল পূর্ণ',
+
+  // ---------- Hospital list ----------
+  'directory.hospitals.title': 'হাসপাতালের তালিকা',
+  'directory.hospitals.subtitle': 'সরকারি, বেসরকারি ও এনজিও হাসপাতাল, ক্লিনিক এবং মেডিকেল সেন্টার',
+  'directory.hospitals.searchPlaceholder': 'নাম বা এলাকা',
+  'directory.hospitals.department': 'ডিপার্টমেন্ট',
+  'directory.hospitals.type': 'ধরন',
+  'directory.hospitals.ownership': 'মালিকানা',
+  'directory.hospitals.emergency': 'জরুরি বিভাগ আছে',
+  'directory.hospitals.empty': 'এই ফিল্টারে কোনো হাসপাতাল পাওয়া যায়নি।',
+  'directory.hospitals.emergencyTag': '২৪/৭ জরুরি সেবা',
+
+  // ---------- Hospital detail ----------
+  'directory.hospital.notFound': 'হাসপাতালটি খুঁজে পাওয়া যায়নি।',
+  'directory.hospital.contact': 'যোগাযোগ',
+  'directory.hospital.publicNote':
+    'প্রকাশ্য সূত্র থেকে নেওয়া আসল প্রতিষ্ঠান; প্রতিষ্ঠানটি এখনো তথ্য নিশ্চিত করেনি। এখানে দেখানো ডাক্তার ও সময়সূচি ডেমোর জন্য নমুনা তথ্য।',
+  'directory.hospital.beds': '{n}টি শয্যা',
+  'directory.hospital.hasEmergency': '২৪/৭ জরুরি বিভাগ আছে',
+  'directory.hospital.noEmergency': 'জরুরি বিভাগ নেই',
+  'directory.hospital.generalBed': 'সাধারণ শয্যা:',
+  'directory.hospital.perDay': 'দিনে {amount}',
+  'directory.hospital.facilities': 'সুবিধাসমূহ',
+  'directory.hospital.notReported': 'এখনো জানানো হয়নি।',
+  'directory.hospital.departments': 'ডিপার্টমেন্ট ও সেবার অবস্থা',
+  'directory.hospital.department': 'ডিপার্টমেন্ট',
+  'directory.hospital.doctorsHere': 'এখানে যেসব ডাক্তার রোগী দেখেন',
+  'directory.hospital.noDoctors': 'এই হাসপাতালের জন্য এখনো কোনো ডাক্তার তালিকাভুক্ত নেই।',
+  'directory.hospital.doctor': 'ডাক্তার',
+  'directory.hospital.specialty': 'বিশেষজ্ঞতা',
+  'directory.hospital.fee': 'ফি',
+  'directory.hospital.book': 'সিরিয়াল নিন',
+
+  // ---------- Doctor list ----------
+  'directory.doctors.title': 'বিশেষজ্ঞ ডাক্তার',
+  'directory.doctors.subtitle': 'বিএমডিসি নিবন্ধিত ডাক্তার, তাঁদের চেম্বার ও পরামর্শ ফি',
+  'directory.doctors.searchPlaceholder': 'নাম, ডিগ্রি বা বিএমডিসি নম্বর',
+  'directory.doctors.specialty': 'বিশেষজ্ঞতা',
+  'directory.doctors.hospital': 'হাসপাতাল',
+  'directory.doctors.fee': 'ফি',
+  'directory.doctors.feeUpTo': 'সর্বোচ্চ {amount}',
+  'directory.doctors.empty': 'এই ফিল্টারে কোনো ডাক্তার পাওয়া যায়নি।',
+  'directory.doctors.yearsExp': '{n} বছরের অভিজ্ঞতা',
+  'directory.doctors.bmdcShort': 'বিএমডিসি নিবন্ধন {no}',
+  'directory.doctors.bookAppointment': 'সিরিয়াল নিন',
+
+  // ---------- Doctor detail ----------
+  'directory.doctor.notFound': 'ডাক্তার খুঁজে পাওয়া যায়নি।',
+  'directory.doctor.bmdc': 'বিএমডিসি নিবন্ধন:',
+  'directory.doctor.yearsExp': '{n} বছরের অভিজ্ঞতা',
+  'directory.doctor.chambers': 'চেম্বার ও সময়সূচি',
+  'directory.doctor.nextAvailable': 'পরবর্তী খালি সময়:',
+  'directory.doctor.fullyBookedWeek': 'এই সপ্তাহের সব সিরিয়াল পূর্ণ',
+  'directory.doctor.bookHere': 'এখানে সিরিয়াল নিন',
+
+  // ---------- Diagnostic list ----------
+  'directory.diagnostics.title': 'ডায়াগনস্টিক সেন্টার',
+  'directory.diagnostics.subtitle': 'ল্যাব ও ইমেজিং সেন্টার, পরীক্ষার প্রকাশিত দাম ও রিপোর্টের সময়সহ',
+  'directory.diagnostics.searchPlaceholder': 'নাম বা এলাকা',
+  'directory.diagnostics.test': 'পরীক্ষা',
+  'directory.diagnostics.empty': 'এই ফিল্টারে কোনো ডায়াগনস্টিক সেন্টার পাওয়া যায়নি।',
+  'directory.diagnostics.reportIn': 'রিপোর্ট {time}-এ',
+  'directory.diagnostics.currentlyUnavailable': 'এখন বন্ধ আছে',
+  'directory.diagnostics.testsOffered': '{n}টি পরীক্ষা করা হয়',
+  'directory.diagnostics.viewTests': 'পরীক্ষা ও দাম দেখুন',
+
+  // ---------- Diagnostic detail ----------
+  'directory.diagnostic.notFound': 'ডায়াগনস্টিক সেন্টারটি খুঁজে পাওয়া যায়নি।',
+  'directory.diagnostic.testsPrices': 'পরীক্ষা ও দাম',
+  'directory.diagnostic.test': 'পরীক্ষা',
+  'directory.diagnostic.price': 'দাম',
+  'directory.diagnostic.reportTime': 'রিপোর্টের সময় (আনুমানিক)',
+
+  // ---------- Compare ----------
+  'directory.compare.title': 'তুলনা',
+  'directory.compare.subtitle': 'প্রকাশিত তথ্য দেখে সর্বোচ্চ {n}টি প্রতিষ্ঠান বা ডাক্তার পাশাপাশি তুলনা করুন',
+  'directory.compare.clear': 'সব সরান',
+  'directory.compare.tabHospitals': 'হাসপাতাল',
+  'directory.compare.tabDoctors': 'ডাক্তার',
+  'directory.compare.tabDiagnostics': 'ডায়াগনস্টিক সেন্টার',
+  'directory.compare.emptyHospitals': 'কিছুই বাছাই করা হয়নি। হাসপাতালের তালিকায় “+ তুলনায় যোগ করুন” চাপুন।',
+  'directory.compare.emptyDoctors': 'কিছুই বাছাই করা হয়নি। ডাক্তারের তালিকায় “+ তুলনায় যোগ করুন” চাপুন।',
+  'directory.compare.emptyDiagnostics':
+    'কিছুই বাছাই করা হয়নি। ডায়াগনস্টিক সেন্টারের তালিকায় “+ তুলনায় যোগ করুন” চাপুন।',
+  'directory.compare.browseHospitals': 'আরও হাসপাতাল দেখুন →',
+  'directory.compare.browseDoctors': 'আরও ডাক্তার দেখুন →',
+  'directory.compare.browseDiagnostics': 'আরও ডায়াগনস্টিক সেন্টার দেখুন →',
+  'directory.compare.priceNote': 'দেখানো দাম প্রতিষ্ঠানগুলোর প্রকাশিত দাম, যা বদলাতে পারে। এটি চূড়ান্ত বিল নয়।',
+  'directory.compare.remove': 'সরান',
+  // Row labels
+  'directory.compare.data': 'তথ্যের উৎস',
+  'directory.compare.verified': 'যাচাই',
+  'directory.compare.type': 'ধরন',
+  'directory.compare.location': 'অবস্থান',
+  'directory.compare.emergency': 'জরুরি বিভাগ',
+  'directory.compare.emergencyYes': 'আছে, ২৪/৭',
+  'directory.compare.emergencyNo': 'নেই',
+  'directory.compare.bedCharge': 'শয্যা ভাড়া / দিন',
+  'directory.compare.departments': 'ডিপার্টমেন্ট',
+  'directory.compare.facilities': 'সুবিধাসমূহ',
+  'directory.compare.specialty': 'বিশেষজ্ঞতা',
+  'directory.compare.qualifications': 'যোগ্যতা',
+  'directory.compare.experience': 'অভিজ্ঞতা',
+  'directory.compare.years': '{n} বছর',
+  'directory.compare.bmdc': 'বিএমডিসি নিবন্ধন',
+  'directory.compare.chambers': 'চেম্বার ও ফি',
+  'directory.compare.nextAvailable': 'পরবর্তী খালি সময়',
+  'directory.compare.notOffered': 'এখানে হয় না',
+  'directory.compare.unavailable': '(এখন বন্ধ)',
+};

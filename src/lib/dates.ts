@@ -2,6 +2,8 @@
  * Calendar-date helpers. Dates are "YYYY-MM-DD" strings in local time, which
  * avoids timezone surprises (a due date must not shift by a day).
  */
+import { locale } from '@/i18n/runtime';
+
 export type ISODate = string;
 
 const MS_PER_DAY = 86_400_000;
@@ -29,5 +31,6 @@ export function daysBetween(a: ISODate, b: ISODate): number {
   return Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / MS_PER_DAY);
 }
 
+/** "3 Dec 2026" / "৩ ডিসে, ২০২৬" — follows the current UI language. */
 export const formatDate = (d: ISODate) =>
-  parseDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  parseDate(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });

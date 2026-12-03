@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
 import { PageHeader, SelectField, TextField } from '@/components/ui';
 import { BLOOD_GROUPS, type BloodGroup } from '@/domain/types';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { newId } from '@/lib/id';
 
 const BD_PHONE = /^(\+?880|0)1[3-9]\d{8}$/;
@@ -15,6 +16,7 @@ const cleanPhone = (p: string) => p.replace(/[\s-]/g, '');
 export function ProfilePage() {
   const { profile, saveProfile } = useProfile();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [name, setName] = useState(profile?.name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [dob, setDob] = useState(profile?.dob ?? '');
@@ -28,11 +30,10 @@ export function ProfilePage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim().length < 2) return setError('Please enter your full name.');
-    if (!BD_PHONE.test(cleanPhone(phone)))
-      return setError('Enter a valid Bangladeshi mobile number, e.g. 01712345678.');
+    if (name.trim().length < 2) return setError(t('personal.profile.errName'));
+    if (!BD_PHONE.test(cleanPhone(phone))) return setError(t('personal.profile.errPhone'));
     if (contactPhone && !BD_PHONE.test(cleanPhone(contactPhone)))
-      return setError('The emergency contact number is not valid.');
+      return setError(t('personal.profile.errContactPhone'));
 
     const opt = (s: string) => s.trim() || undefined;
     await saveProfile({
@@ -53,51 +54,56 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader
-        title={profile ? 'Your profile' : 'Create your profile'}
-        subtitle="One account for every listed hospital and doctor. Stored only on this device for now."
-        actions={profile && <Link to="/health-card">View health card →</Link>}
+        title={profile ? t('personal.profile.title') : t('personal.profile.titleNew')}
+        subtitle={t('personal.profile.subtitle')}
+        actions={profile && <Link to="/health-card">{t('personal.profile.viewCard')}</Link>}
       />
       <form className="form card" onSubmit={submit}>
-        <h3>Basic details</h3>
-        <TextField label="Full name" value={name} onChange={setName} required />
+        <h3>{t('personal.profile.basic')}</h3>
+        <TextField label={t('personal.profile.fullName')} value={name} onChange={setName} required />
         <TextField
-          label="Mobile number"
+          label={t('personal.profile.mobile')}
           value={phone}
           onChange={setPhone}
-          placeholder="01XXXXXXXXX"
+          placeholder={t('personal.profile.phoneHint')}
           type="tel"
           required
         />
-        <TextField label="Date of birth" type="date" value={dob} onChange={setDob} />
+        <TextField label={t('personal.profile.dob')} type="date" value={dob} onChange={setDob} />
 
-        <h3>Health details (optional — shown on your health card)</h3>
+        <h3>{t('personal.profile.healthDetails')}</h3>
         <SelectField
-          label="Blood group"
+          label={t('personal.profile.bloodGroup')}
           value={bloodGroup}
-          placeholder="Not known"
+          placeholder={t('personal.profile.notKnown')}
           options={BLOOD_GROUPS.map((g) => ({ value: g, label: g }))}
           onChange={setBloodGroup}
         />
-        <TextField label="Allergies" value={allergies} onChange={setAllergies} placeholder="e.g. penicillin, peanuts" />
         <TextField
-          label="Long-term conditions"
+          label={t('personal.profile.allergies')}
+          value={allergies}
+          onChange={setAllergies}
+          placeholder={t('personal.profile.allergiesHint')}
+        />
+        <TextField
+          label={t('personal.profile.conditions')}
           value={conditions}
           onChange={setConditions}
-          placeholder="e.g. diabetes, asthma"
+          placeholder={t('personal.profile.conditionsHint')}
         />
         <TextField
-          label="Current medicines"
+          label={t('personal.profile.medicines')}
           value={medications}
           onChange={setMedications}
-          placeholder="e.g. metformin 500 mg twice daily"
+          placeholder={t('personal.profile.medicinesHint')}
         />
 
-        <h3>Emergency contact</h3>
-        <TextField label="Name" value={contactName} onChange={setContactName} />
-        <TextField label="Mobile number" value={contactPhone} onChange={setContactPhone} type="tel" />
+        <h3>{t('personal.profile.emergencyContact')}</h3>
+        <TextField label={t('personal.profile.contactName')} value={contactName} onChange={setContactName} />
+        <TextField label={t('personal.profile.mobile')} value={contactPhone} onChange={setContactPhone} type="tel" />
 
         {error && <p className="error">{error}</p>}
-        <button type="submit">Save</button>
+        <button type="submit">{t('common.save')}</button>
       </form>
     </>
   );

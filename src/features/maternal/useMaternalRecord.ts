@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useProfile } from '@/app/ProfileContext';
 import type { MaternalRecord } from '@/domain/maternal/types';
 import { useAsync } from '@/hooks/useAsync';
+import { localizeMessage } from '@/i18n/serviceMessages';
 import { services } from '@/services/container';
 import { MaternalValidationError } from '@/services/maternalService';
 
@@ -23,7 +24,10 @@ export function useMaternalRecord() {
       state.reload();
       return true;
     } catch (e) {
-      setError(e instanceof MaternalValidationError ? e.message : 'Something went wrong. Please try again.');
+      // Service messages are English; show them in the current UI language.
+      setError(
+        localizeMessage(e instanceof MaternalValidationError ? e.message : 'Something went wrong. Please try again.'),
+      );
       return false;
     }
   }

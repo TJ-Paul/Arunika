@@ -5,6 +5,8 @@ import { useProfile } from '@/app/ProfileContext';
 import { AsyncView, EmptyState, PageHeader, SelectField, TextField } from '@/components/ui';
 import type { TimeSlot } from '@/domain/types';
 import { useAsync } from '@/hooks/useAsync';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { localizeMessage } from '@/i18n/serviceMessages';
 import { formatDay, formatMoney, formatTime } from '@/lib/format';
 import { groupBy } from '@/lib/search';
 import { BookingError } from '@/services/appointmentService';
@@ -16,6 +18,7 @@ export function BookAppointmentPage() {
   const navigate = useNavigate();
   const { profile } = useProfile();
   const { hospital, specialtyName } = useLookups();
+  const { t } = useLanguage();
 
   const doctorState = useAsync(() => services.directory.getDoctor(doctorId), [doctorId]);
   const doctor = doctorState.data;
@@ -36,7 +39,9 @@ export function BookAppointmentPage() {
   if (!profile) {
     return (
       <p>
-        Please <Link to="/profile">set up your profile</Link> before booking an appointment.
+        {/* Split around the link so each language keeps its natural word order. */}
+        {t('personal.book.needProfileBefore')} <Link to="/profile">{t('personal.book.needProfileLink')}</Link>
+        {t('personal.book.needProfileAfter')}
       </p>
     );
   }
@@ -49,7 +54,8 @@ export function BookAppointmentPage() {
       await services.appointments.book({ patientId: profile.id, slot: selected, reason });
       navigate('/appointments', { state: { justBooked: true } });
     } catch (e) {
-      setError(e instanceof BookingError ? e.message : 'Booking failed. Please try again.');
+      // Service errors are English; localizeMessage shows them in the UI language.
+      setError(e instanceof BookingError ? localizeMessage(e.message) : t('personal.book.failed'));
       setSelected(undefined);
       slotsState.reload();
     } finally {
@@ -61,16 +67,16 @@ export function BookAppointmentPage() {
     <AsyncView state={doctorState}>
       {(d) =>
         !d ? (
-          <EmptyState message="Doctor not found." />
+          <EmptyState message={t('personal.book.notFound')} />
         ) : (
           <>
-            <PageHeader title={`Book: ${d.name}`} subtitle={specialtyName(d.specialtyId)} />
+            <PageHeader title={t('personal.book.title', { name: d.name })} subtitle={specialtyName(d.specialtyId)} />
 
             <section className="filter-bar">
               <SelectField
-                label="Chamber"
+                label={t('personal.book.chamber')}
                 value={hospitalId}
-                placeholder="Choose chamber"
+                placeholder={t('personal.book.chooseChamber')}
                 options={d.chambers.map((c) => ({
                   value: c.hospitalId,
                   label: `${hospital(c.hospitalId)?.name ?? c.hospitalId} — ${formatMoney(c.fee)}`,
@@ -82,11 +88,11 @@ export function BookAppointmentPage() {
               />
             </section>
 
-            <h2>Choose a time (next 7 days)</h2>
+            <h2>{t('personal.book.chooseTime')}</h2>
             <AsyncView state={slotsState}>
               {(slots) =>
                 slots.length === 0 ? (
-                  <EmptyState message="No open slots in the next 7 days at this chamber." />
+                  <EmptyState message={t('personal.book.noSlots')} />
                 ) : (
                   <div className="slot-days">
                     {Object.entries(groupBy(slots, (s) => formatDay(s.start))).map(([day, daySlots]) => (
@@ -113,23 +119,27 @@ export function BookAppointmentPage() {
 
             <section className="confirm card">
               <TextField
-                label="Reason for visit (optional)"
+                label={t('personal.book.reason')}
                 value={reason}
                 onChange={setReason}
-                placeholder="e.g. follow-up, chest pain"
+                placeholder={t('personal.book.reasonHint')}
               />
               <p>
-                Patient: <strong>{profile.name}</strong> · {profile.phone}
+                {t('personal.book.patient')} <strong>{profile.name}</strong> · {profile.phone}
               </p>
               {selected && chamber && (
                 <p>
-                  {formatDay(selected.start)} at {formatTime(selected.start)} · {hospital(chamber.hospitalId)?.name} ·
-                  Fee {formatMoney(chamber.fee)}
+                  {t('personal.book.summary', {
+                    day: formatDay(selected.start),
+                    time: formatTime(selected.start),
+                    hospital: hospital(chamber.hospitalId)?.name ?? '',
+                    fee: formatMoney(chamber.fee),
+                  })}
                 </p>
               )}
               {error && <p className="error">{error}</p>}
               <button type="button" disabled={!selected || submitting} onClick={confirm}>
-                {submitting ? 'Booking…' : 'Confirm appointment'}
+                {submitting ? t('personal.book.booking') : t('personal.book.confirm')}
               </button>
             </section>
           </>

@@ -11,6 +11,8 @@ import {
   StatusBadge,
 } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
 import { useQueryFilters } from '@/hooks/useQueryFilters';
 import { formatDateTime, formatMoney, formatReportTime } from '@/lib/format';
 import { services } from '@/services/container';
@@ -25,37 +27,39 @@ export function AvailabilityPage() {
   const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
   const { specialties, tests } = useLookups();
   const mode = f.mode === 'test' ? 'test' : 'specialty';
+  const { t, language } = useLanguage();
 
   return (
     <>
-      <PageHeader
-        title="Service Availability"
-        subtitle="Find which hospitals, doctors and labs can serve you right now"
-      />
+      <PageHeader title={t('nearby.avTitle')} subtitle={t('nearby.avSubtitle')} />
 
       <div className="tabs">
         <button className={mode === 'specialty' ? 'active' : ''} onClick={() => set('mode', '')}>
-          By specialty
+          {t('nearby.avBySpecialty')}
         </button>
         <button className={mode === 'test' ? 'active' : ''} onClick={() => set('mode', 'test')}>
-          By diagnostic test
+          {t('nearby.avByTest')}
         </button>
       </div>
 
       <FilterBar onClear={clear}>
         {mode === 'specialty' ? (
           <SelectField
-            label="Specialty"
+            label={t('nearby.avSpecialty')}
             value={f.specialty}
-            placeholder="Choose a specialty"
-            options={specialties.map((s) => ({ value: s.id, label: `${s.name} (${s.nameBn})` }))}
+            placeholder={t('nearby.avChooseSpecialty')}
+            // Bangla mode shows the Bangla name; English mode keeps both names.
+            options={specialties.map((s) => ({
+              value: s.id,
+              label: language === 'bn' ? s.nameBn : `${s.name} (${s.nameBn})`,
+            }))}
             onChange={(v) => set('specialty', v)}
           />
         ) : (
           <SelectField
-            label="Test"
+            label={t('nearby.avTest')}
             value={f.test}
-            placeholder="Choose a test"
+            placeholder={t('nearby.avChooseTest')}
             options={tests.map((t) => ({ value: t.id, label: t.name }))}
             onChange={(v) => set('test', v)}
           />
@@ -67,12 +71,12 @@ export function AvailabilityPage() {
         f.specialty ? (
           <SpecialtyResults specialtyId={f.specialty} division={f.division} district={f.district} />
         ) : (
-          <EmptyState message="Choose a specialty to see availability." />
+          <EmptyState message={t('nearby.avEmptySpecialty')} />
         )
       ) : f.test ? (
         <TestResults testId={f.test} division={f.division} district={f.district} />
       ) : (
-        <EmptyState message="Choose a test to see where it is offered." />
+        <EmptyState message={t('nearby.avEmptyTest')} />
       )}
     </>
   );
@@ -85,6 +89,7 @@ interface ResultProps {
 
 function SpecialtyResults({ specialtyId, division, district }: ResultProps & { specialtyId: string }) {
   const { hospital } = useLookups();
+  const { t } = useLanguage();
   const state = useAsync(
     () =>
       services.availability.bySpecialty(specialtyId, {
@@ -99,9 +104,9 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
       {({ departments, doctors }) => (
         <section className="grid-2">
           <div>
-            <h2>Hospitals with this department</h2>
+            <h2>{t('nearby.avHospitalsHeading')}</h2>
             {departments.length === 0 ? (
-              <EmptyState message="No hospitals found." />
+              <EmptyState message={t('nearby.avNoHospitals')} />
             ) : (
               <table className="table">
                 <tbody>
@@ -109,7 +114,7 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
                     <tr key={h.id}>
                       <td>
                         <Link to={`/hospitals/${h.id}`}>{h.name}</Link>
-                        <div className="muted">{h.address.district}</div>
+                        <div className="muted">{placeName(h.address.district)}</div>
                       </td>
                       <td>
                         <StatusBadge status={status} />
@@ -121,9 +126,9 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
             )}
           </div>
           <div>
-            <h2>Doctors — next open slot</h2>
+            <h2>{t('nearby.avDoctorsHeading')}</h2>
             {doctors.length === 0 ? (
-              <EmptyState message="No doctors found." />
+              <EmptyState message={t('nearby.avNoDoctors')} />
             ) : (
               <table className="table">
                 <tbody>
@@ -133,8 +138,12 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
                         <Link to={`/doctors/${doctor.id}`}>{doctor.name}</Link>
                         <div className="muted">{nextSlot ? hospital(nextSlot.hospitalId)?.name : '—'}</div>
                       </td>
-                      <td>{nextSlot ? formatDateTime(nextSlot.start) : 'Fully booked'}</td>
-                      <td>{nextSlot && <Link to={`/book/${doctor.id}?hospital=${nextSlot.hospitalId}`}>Book</Link>}</td>
+                      <td>{nextSlot ? formatDateTime(nextSlot.start) : t('nearby.avFullyBooked')}</td>
+                      <td>
+                        {nextSlot && (
+                          <Link to={`/book/${doctor.id}?hospital=${nextSlot.hospitalId}`}>{t('nearby.avBook')}</Link>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -148,6 +157,7 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
 }
 
 function TestResults({ testId, division, district }: ResultProps & { testId: string }) {
+  const { t } = useLanguage();
   const state = useAsync(
     () => services.availability.byTest(testId, { division: division || undefined, district: district || undefined }),
     [testId, division, district],
@@ -157,15 +167,15 @@ function TestResults({ testId, division, district }: ResultProps & { testId: str
     <AsyncView state={state}>
       {(rows) =>
         rows.length === 0 ? (
-          <EmptyState message="No centre offers this test in the selected area." />
+          <EmptyState message={t('nearby.avNoCentre')} />
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Centre</th>
-                <th>Price</th>
-                <th>Report time</th>
-                <th>Status</th>
+                <th>{t('nearby.avColCentre')}</th>
+                <th>{t('nearby.avColPrice')}</th>
+                <th>{t('nearby.avColReport')}</th>
+                <th>{t('nearby.avColStatus')}</th>
               </tr>
             </thead>
             <tbody>
@@ -174,7 +184,7 @@ function TestResults({ testId, division, district }: ResultProps & { testId: str
                   <td>
                     <Link to={`/diagnostics/${center.id}`}>{center.name}</Link>
                     <div className="muted">
-                      {center.address.area}, {center.address.district}
+                      {center.address.area}, {placeName(center.address.district)}
                     </div>
                   </td>
                   <td>

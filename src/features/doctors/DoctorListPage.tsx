@@ -15,16 +15,27 @@ import {
 } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { useQueryFilters } from '@/hooks/useQueryFilters';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatMoney } from '@/lib/format';
 import { services } from '@/services/container';
+import { specialtyLabel } from '../hospitals/labels';
 
 const FILTER_KEYS = ['q', 'division', 'district', 'specialty', 'hospital', 'maxFee', 'verified'] as const;
 
-const FEE_OPTIONS = [500, 1000, 1500, 2000].map((n) => ({ value: String(n), label: `Up to ${formatMoney(n)}` }));
+/** Fee ceilings offered in the filter (values stay plain numbers for the URL). */
+const FEE_STEPS = [500, 1000, 1500, 2000];
 
 export function DoctorListPage() {
-  const { specialties, specialtyName, hospital } = useLookups();
+  const { specialties, hospital } = useLookups();
   const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
+  const { t, language } = useLanguage();
+  // Specialty names follow the UI language.
+  const specialtyName = (sid: string) => specialtyLabel(specialties, sid);
+  // Built during render so the labels follow the current language.
+  const feeOptions = FEE_STEPS.map((n) => ({
+    value: String(n),
+    label: t('directory.doctors.feeUpTo', { amount: formatMoney(n) }),
+  }));
 
   const hospitalsState = useAsync(() => services.directory.listHospitals(), []);
 
@@ -44,32 +55,41 @@ export function DoctorListPage() {
 
   return (
     <>
-      <PageHeader title="Specialist Doctors" subtitle="BMDC-registered doctors, their chambers and consultation fees" />
+      <PageHeader title={t('directory.doctors.title')} subtitle={t('directory.doctors.subtitle')} />
 
       <FilterBar onClear={clear}>
-        <TextField label="Search" value={f.q} onChange={(v) => set('q', v)} placeholder="Name, degree or BMDC no." />
+        <TextField
+          label={t('common.search')}
+          value={f.q}
+          onChange={(v) => set('q', v)}
+          placeholder={t('directory.doctors.searchPlaceholder')}
+        />
         <SelectField
-          label="Specialty"
+          label={t('directory.doctors.specialty')}
           value={f.specialty}
-          options={specialties.map((s) => ({ value: s.id, label: `${s.name} (${s.nameBn})` }))}
+          options={specialties.map((s) => ({
+            value: s.id,
+            // English mode keeps the Bangla name alongside, as before.
+            label: language === 'bn' ? s.nameBn : `${s.name} (${s.nameBn})`,
+          }))}
           onChange={(v) => set('specialty', v)}
         />
         <LocationFilters division={f.division} district={f.district} onChange={setMany} />
         <SelectField
-          label="Hospital"
+          label={t('directory.doctors.hospital')}
           value={f.hospital}
           options={(hospitalsState.data ?? []).map((h) => ({ value: h.id, label: h.name }))}
           onChange={(v) => set('hospital', v)}
         />
         <SelectField
-          label="Fee"
+          label={t('directory.doctors.fee')}
           value={f.maxFee}
-          options={FEE_OPTIONS}
+          options={feeOptions}
           onChange={(v) => set('maxFee', v)}
-          placeholder="Any"
+          placeholder={t('common.any')}
         />
         <CheckboxField
-          label="Verified only"
+          label={t('directory.verifiedOnly')}
           checked={f.verified === '1'}
           onChange={(c) => set('verified', c ? '1' : '')}
         />
@@ -78,10 +98,10 @@ export function DoctorListPage() {
       <AsyncView state={state}>
         {(doctors) =>
           doctors.length === 0 ? (
-            <EmptyState message="No doctors match these filters." />
+            <EmptyState message={t('directory.doctors.empty')} />
           ) : (
             <div className="list">
-              <p className="muted">{doctors.length} result(s)</p>
+              <p className="muted">{t('common.results', { n: doctors.length })}</p>
               {doctors.map((d) => (
                 <Card key={d.id}>
                   <div className="card-head">
@@ -91,9 +111,10 @@ export function DoctorListPage() {
                     <SourceBadge source={d.source} />
                   </div>
                   <p>
-                    {specialtyName(d.specialtyId)} · {d.degrees.join(', ')} · {d.experienceYears} yrs experience
+                    {specialtyName(d.specialtyId)} · {d.degrees.join(', ')} ·{' '}
+                    {t('directory.doctors.yearsExp', { n: d.experienceYears })}
                   </p>
-                  <p className="muted">BMDC Reg. {d.bmdcRegNo}</p>
+                  <p className="muted">{t('directory.doctors.bmdcShort', { no: d.bmdcRegNo })}</p>
                   <ul className="plain">
                     {d.chambers.map((c) => (
                       <li key={c.hospitalId}>
@@ -103,7 +124,7 @@ export function DoctorListPage() {
                   </ul>
                   <div className="row">
                     <Link to={`/book/${d.id}`} className="button">
-                      Book appointment
+                      {t('directory.doctors.bookAppointment')}
                     </Link>
                     <CompareToggle kind="doctors" id={d.id} />
                   </div>

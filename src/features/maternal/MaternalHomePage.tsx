@@ -5,34 +5,37 @@ import { ageInMonths } from '@/domain/maternal/growth';
 import { ancSchedule, gestationalAge } from '@/domain/maternal/pregnancy';
 import type { Sex } from '@/domain/maternal/types';
 import { vaccineSchedule } from '@/domain/maternal/vaccines';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, today } from '@/lib/dates';
 import { services } from '@/services/container';
 import { useMaternalRecord } from './useMaternalRecord';
 
 /** Hub for the Mother & Newborn module: current pregnancy + children. */
 export function MaternalHomePage() {
+  const { t } = useLanguage();
   const { profile, record, error, run } = useMaternalRecord();
 
   if (!profile) {
     return (
       <p>
-        <Link to="/profile">Set up your profile</Link> to start tracking your pregnancy and your baby’s health.
+        <Link to="/profile">{t('maternal.setupProfileLink')}</Link>
+        {t('maternal.setupProfileRest')}
       </p>
     );
   }
-  if (!record) return <p className="muted">Loading…</p>;
+  if (!record) return <p className="muted">{t('common.loading')}</p>;
 
   const pregnancy = services.maternal.activePregnancy(record);
 
   return (
     <>
-      <PageHeader title="Mother & Baby" subtitle="Pregnancy, checkups, vaccines and growth — all in one place" />
+      <PageHeader title={t('maternal.title')} subtitle={t('maternal.subtitle')} />
 
       <Link to="/mother/danger-signs" className="danger-banner">
-        ⚠ Check danger signs — বিপদ চিহ্ন দেখুন
+        {t('maternal.dangerBanner')}
       </Link>
 
-      <h2>Pregnancy</h2>
+      <h2>{t('maternal.pregnancy')}</h2>
       {pregnancy ? (
         <PregnancySummary
           edd={pregnancy.edd}
@@ -42,9 +45,9 @@ export function MaternalHomePage() {
         <StartPregnancyForm onSubmit={(lmp, edd) => run((id) => services.maternal.startPregnancy(id, { lmp, edd }))} />
       )}
 
-      <h2>Children</h2>
+      <h2>{t('maternal.children')}</h2>
       {record.children.length === 0 ? (
-        <EmptyState message="No children added yet." />
+        <EmptyState message={t('maternal.noChildren')} />
       ) : (
         <div className="grid-2">
           {record.children.map((c) => {
@@ -59,14 +62,19 @@ export function MaternalHomePage() {
                 <Card>
                   <h3>{c.name}</h3>
                   <p className="muted">
-                    {months < 1 ? `${Math.floor(months * 4.35)} weeks old` : `${Math.floor(months)} months old`} · born{' '}
-                    {formatDate(c.dob)}
+                    {t('maternal.childAgeBorn', {
+                      age:
+                        months < 1
+                          ? t('maternal.weeksOld', { n: Math.floor(months * 4.35) })
+                          : t('maternal.monthsOld', { n: Math.floor(months) }),
+                      date: formatDate(c.dob),
+                    })}
                   </p>
                   <p>
                     {due.length > 0 ? (
-                      <span className="badge badge-warn">{due.length} vaccine(s) due</span>
+                      <span className="badge badge-warn">{t('maternal.vaccinesDue', { n: due.length })}</span>
                     ) : (
-                      <span className="badge badge-ok">Vaccines up to date</span>
+                      <span className="badge badge-ok">{t('maternal.vaccinesUpToDate')}</span>
                     )}
                   </p>
                 </Card>
@@ -78,44 +86,43 @@ export function MaternalHomePage() {
       <AddChildForm onSubmit={(child) => run((id) => services.maternal.addChild(id, child))} />
 
       {error && <p className="error">{error}</p>}
-      <p className="muted">
-        General guidance based on WHO and Bangladesh EPI schedules. It does not replace your doctor’s advice.
-      </p>
+      <p className="muted">{t('maternal.hubDisclaimer')}</p>
     </>
   );
 }
 
 function PregnancySummary({ edd, visitDates }: { edd: string; visitDates: string[] }) {
+  const { t } = useLanguage();
   const age = gestationalAge(edd, today());
   const next = ancSchedule(edd, today(), visitDates).find((c) => c.status === 'due' || c.status === 'upcoming');
   return (
     <Link to="/mother/pregnancy" className="card-link">
       <Card>
         <div className="card-head">
-          <h3>
-            Week {age.weeks} + {age.days} days
-          </h3>
-          <span className="badge badge-neutral">Trimester {age.trimester}</span>
+          <h3>{t('maternal.weekAndDays', { weeks: age.weeks, days: age.days })}</h3>
+          <span className="badge badge-neutral">{t('maternal.trimesterN', { n: age.trimester })}</span>
         </div>
         <p>
-          Due date: <strong>{formatDate(edd)}</strong>{' '}
+          {t('maternal.dueDateLabel')} <strong>{formatDate(edd)}</strong>{' '}
           {age.daysToDue >= 0
-            ? `(${age.daysToDue} days to go)`
-            : `(${-age.daysToDue} days past due — contact your doctor)`}
+            ? t('maternal.daysToGo', { n: age.daysToDue })
+            : t('maternal.daysPastDueContact', { n: -age.daysToDue })}
         </p>
         {next && (
           <p>
-            Next checkup: <strong>ANC {next.number}</strong> around {formatDate(next.date)}
-            {next.status === 'due' && <span className="badge badge-warn"> due now</span>}
+            {t('maternal.nextCheckupLabel')} <strong>{t('maternal.ancN', { n: next.number })}</strong>{' '}
+            {t('maternal.around', { date: formatDate(next.date) })}
+            {next.status === 'due' && <span className="badge badge-warn"> {t('maternal.dueNowBadge')}</span>}
           </p>
         )}
-        <p className="muted">Open the tracker →</p>
+        <p className="muted">{t('maternal.openTracker')}</p>
       </Card>
     </Link>
   );
 }
 
 function StartPregnancyForm({ onSubmit }: { onSubmit: (lmp: string, edd?: string) => void }) {
+  const { t } = useLanguage();
   const [lmp, setLmp] = useState('');
   const [edd, setEdd] = useState('');
   const submit = (e: FormEvent) => {
@@ -124,10 +131,10 @@ function StartPregnancyForm({ onSubmit }: { onSubmit: (lmp: string, edd?: string
   };
   return (
     <form className="card form" onSubmit={submit}>
-      <p>Expecting? Start tracking your pregnancy week by week.</p>
-      <TextField label="First day of your last period" type="date" value={lmp} onChange={setLmp} required />
-      <TextField label="Due date from your doctor (optional)" type="date" value={edd} onChange={setEdd} />
-      <button type="submit">Start tracking</button>
+      <p>{t('maternal.startPrompt')}</p>
+      <TextField label={t('maternal.lmpLabel')} type="date" value={lmp} onChange={setLmp} required />
+      <TextField label={t('maternal.eddLabel')} type="date" value={edd} onChange={setEdd} />
+      <button type="submit">{t('maternal.startTracking')}</button>
     </form>
   );
 }
@@ -137,6 +144,7 @@ function AddChildForm({
 }: {
   onSubmit: (child: { name: string; dob: string; sex: Sex; birthWeightKg?: number }) => Promise<boolean>;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
@@ -146,7 +154,7 @@ function AddChildForm({
   if (!open) {
     return (
       <button type="button" className="secondary" onClick={() => setOpen(true)}>
-        + Add a child
+        {t('maternal.addChild')}
       </button>
     );
   }
@@ -157,25 +165,25 @@ function AddChildForm({
   };
   return (
     <form className="card form" onSubmit={submit}>
-      <TextField label="Child’s name" value={name} onChange={setName} required />
-      <TextField label="Date of birth" type="date" value={dob} onChange={setDob} required />
+      <TextField label={t('maternal.childName')} value={name} onChange={setName} required />
+      <TextField label={t('maternal.dateOfBirth')} type="date" value={dob} onChange={setDob} required />
       <SelectField
-        label="Sex"
+        label={t('maternal.sex')}
         value={sex}
-        placeholder="Choose"
+        placeholder={t('maternal.choose')}
         options={[
-          { value: 'female', label: 'Girl' },
-          { value: 'male', label: 'Boy' },
+          { value: 'female', label: t('maternal.girl') },
+          { value: 'male', label: t('maternal.boy') },
         ]}
         onChange={setSex}
       />
-      <TextField label="Birth weight in kg (optional)" type="number" value={weight} onChange={setWeight} />
+      <TextField label={t('maternal.birthWeightOptional')} type="number" value={weight} onChange={setWeight} />
       <div className="row">
         <button type="submit" disabled={!sex}>
-          Save
+          {t('common.save')}
         </button>
         <button type="button" className="secondary" onClick={() => setOpen(false)}>
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

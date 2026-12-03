@@ -20,7 +20,7 @@ import { PregnancyPage } from '@/features/maternal/PregnancyPage';
 import { EmergencyPage } from '@/features/emergency/EmergencyPage';
 import { HealthCardPage } from '@/features/profile/HealthCardPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
-import { LanguageProvider } from '@/i18n/LanguageContext';
+import { LanguageProvider, useLanguage } from '@/i18n/LanguageContext';
 import { CompareProvider } from './CompareContext';
 import { LookupsProvider } from './LookupsContext';
 import { ProfileProvider } from './ProfileContext';
@@ -54,7 +54,7 @@ export function App() {
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="health-card" element={<HealthCardPage />} />
                   <Route path="emergency" element={<EmergencyPage />} />
-                  <Route path="*" element={<EmptyState message="Page not found." />} />
+                  <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>
             </BrowserRouter>
@@ -63,4 +63,10 @@ export function App() {
       </LookupsProvider>
     </LanguageProvider>
   );
+}
+
+/** Fallback for unknown routes, shown in the current UI language. */
+function NotFound() {
+  const { t } = useLanguage();
+  return <EmptyState message={t('personal.notFound')} />;
 }

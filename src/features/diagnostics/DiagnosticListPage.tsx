@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { useQueryFilters } from '@/hooks/useQueryFilters';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatAddress, formatMoney, formatReportTime } from '@/lib/format';
 import { services } from '@/services/container';
 
@@ -25,6 +26,7 @@ const FILTER_KEYS = ['q', 'division', 'district', 'test', 'verified'] as const;
 export function DiagnosticListPage() {
   const { tests, testName } = useLookups();
   const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
+  const { t } = useLanguage();
 
   const state = useAsync(
     () =>
@@ -40,22 +42,24 @@ export function DiagnosticListPage() {
 
   return (
     <>
-      <PageHeader
-        title="Diagnostic Centres"
-        subtitle="Labs and imaging centres with published test prices and report times"
-      />
+      <PageHeader title={t('directory.diagnostics.title')} subtitle={t('directory.diagnostics.subtitle')} />
 
       <FilterBar onClear={clear}>
-        <TextField label="Search" value={f.q} onChange={(v) => set('q', v)} placeholder="Name or area" />
+        <TextField
+          label={t('common.search')}
+          value={f.q}
+          onChange={(v) => set('q', v)}
+          placeholder={t('directory.diagnostics.searchPlaceholder')}
+        />
         <SelectField
-          label="Test"
+          label={t('directory.diagnostics.test')}
           value={f.test}
-          options={tests.map((t) => ({ value: t.id, label: t.name }))}
+          options={tests.map((test) => ({ value: test.id, label: test.name }))}
           onChange={(v) => set('test', v)}
         />
         <LocationFilters division={f.division} district={f.district} onChange={setMany} />
         <CheckboxField
-          label="Verified only"
+          label={t('directory.verifiedOnly')}
           checked={f.verified === '1'}
           onChange={(c) => set('verified', c ? '1' : '')}
         />
@@ -64,12 +68,12 @@ export function DiagnosticListPage() {
       <AsyncView state={state}>
         {(centers) =>
           centers.length === 0 ? (
-            <EmptyState message="No diagnostic centres match these filters." />
+            <EmptyState message={t('directory.diagnostics.empty')} />
           ) : (
             <div className="list">
-              <p className="muted">{centers.length} result(s)</p>
+              <p className="muted">{t('common.results', { n: centers.length })}</p>
               {centers.map((c) => {
-                const selectedTest = f.test ? c.tests.find((t) => t.testId === f.test) : undefined;
+                const selectedTest = f.test ? c.tests.find((o) => o.testId === f.test) : undefined;
                 return (
                   <Card key={c.id}>
                     <div className="card-head">
@@ -85,15 +89,15 @@ export function DiagnosticListPage() {
                     {selectedTest ? (
                       <p>
                         {testName(selectedTest.testId)}: <strong>{formatMoney(selectedTest.price)}</strong>{' '}
-                        <PriceBasisBadge basis={selectedTest.priceBasis} /> · report in{' '}
-                        {formatReportTime(selectedTest.reportHours)}
-                        {!selectedTest.available && ' · currently unavailable'}
+                        <PriceBasisBadge basis={selectedTest.priceBasis} /> ·{' '}
+                        {t('directory.diagnostics.reportIn', { time: formatReportTime(selectedTest.reportHours) })}
+                        {!selectedTest.available && ` · ${t('directory.diagnostics.currentlyUnavailable')}`}
                       </p>
                     ) : (
-                      <p>{c.tests.length} tests offered</p>
+                      <p>{t('directory.diagnostics.testsOffered', { n: c.tests.length })}</p>
                     )}
                     <div className="row">
-                      <Link to={`/diagnostics/${c.id}`}>View tests & prices</Link>
+                      <Link to={`/diagnostics/${c.id}`}>{t('directory.diagnostics.viewTests')}</Link>
                       <CompareToggle kind="diagnostics" id={c.id} />
                     </div>
                   </Card>

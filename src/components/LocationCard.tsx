@@ -2,6 +2,8 @@ import type { ProviderBase } from '@/domain/types';
 import { formatAddress } from '@/lib/format';
 import { googleDirectionsUrl, googleSearchUrl } from '@/lib/geo';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
 import { MARKER_COLORS, ProviderMap } from './map/ProviderMap';
 import { Card } from './ui';
 
@@ -11,10 +13,11 @@ export function LocationCard({ provider }: { provider: ProviderBase }) {
   const searchQuery = `${provider.name}, ${provider.address.district}, Bangladesh`;
   // Only asks for the user's location when they press the 📍 button.
   const geo = useGeolocation();
+  const { t } = useLanguage();
 
   return (
     <Card>
-      <h3>Location</h3>
+      <h3>{t('location.title')}</h3>
       {location ? (
         <>
           <ProviderMap
@@ -36,14 +39,14 @@ export function LocationCard({ provider }: { provider: ProviderBase }) {
             ]}
           />
           {location.precision === 'district' && (
-            <p className="muted">Approximate: shown at the centre of {provider.address.district} district.</p>
+            <p className="muted">{t('location.approx', { district: placeName(provider.address.district) })}</p>
           )}
           <p className="row">
             <a href={googleDirectionsUrl(location, geo.position)} target="_blank" rel="noreferrer">
-              Directions in Google Maps ↗
+              {t('location.directions')}
             </a>
             <a href={googleSearchUrl(searchQuery)} target="_blank" rel="noreferrer">
-              Find on Google Maps ↗
+              {t('location.find')}
             </a>
           </p>
         </>
@@ -51,7 +54,7 @@ export function LocationCard({ provider }: { provider: ProviderBase }) {
         <p>
           {formatAddress(provider.address)} —{' '}
           <a href={googleSearchUrl(searchQuery)} target="_blank" rel="noreferrer">
-            find on Google Maps ↗
+            {t('location.findLower')}
           </a>
         </p>
       )}

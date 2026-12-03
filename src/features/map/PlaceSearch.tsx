@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { TextField } from '@/components/ui';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { placeName } from '@/i18n/places';
+import { localizeMessage } from '@/i18n/serviceMessages';
 import { services } from '@/services/container';
 import type { PlaceResult } from '@/services/placeSearchService';
 
@@ -9,6 +12,7 @@ export function PlaceSearch(props: { district?: string; onSelect: (place: PlaceR
   const [results, setResults] = useState<PlaceResult[]>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const { t } = useLanguage();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -18,7 +22,8 @@ export function PlaceSearch(props: { district?: string; onSelect: (place: PlaceR
     try {
       setResults(await services.places.search(query, { district: props.district }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Search failed.');
+      // Service errors are English; localizeMessage shows them in the UI language.
+      setError(err instanceof Error ? localizeMessage(err.message) : t('nearby.searchFailed'));
     } finally {
       setBusy(false);
     }
@@ -28,19 +33,17 @@ export function PlaceSearch(props: { district?: string; onSelect: (place: PlaceR
     <div>
       <form className="row" onSubmit={submit}>
         <TextField
-          label={props.district ? `Area or address in ${props.district}` : 'Area or address'}
+          label={props.district ? t('nearby.areaIn', { district: placeName(props.district) }) : t('nearby.area')}
           value={query}
           onChange={setQuery}
-          placeholder="e.g. Agrabad, GEC Circle, Halishahar"
+          placeholder={t('nearby.areaPlaceholder')}
         />
         <button type="submit" disabled={busy || !query.trim()} style={{ alignSelf: 'flex-end' }}>
-          {busy ? 'Searching…' : 'Search'}
+          {busy ? t('nearby.searching') : t('common.search')}
         </button>
       </form>
       {error && <p className="error">{error}</p>}
-      {results && results.length === 0 && (
-        <p className="muted">No match found. Try a nearby landmark, or tap the map.</p>
-      )}
+      {results && results.length === 0 && <p className="muted">{t('nearby.noMatch')}</p>}
       {results && results.length > 0 && (
         <ul className="place-results">
           {results.map((r) => (

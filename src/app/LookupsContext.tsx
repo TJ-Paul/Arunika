@@ -1,6 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { DiagnosticTest, Hospital, Specialty } from '@/domain/types';
 import { useAsync } from '@/hooks/useAsync';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { getLanguage } from '@/i18n/runtime';
 import { services } from '@/services/container';
 
 /**
@@ -35,7 +37,12 @@ async function loadLookups(): Promise<Lookups> {
     specialties,
     tests,
     districtsByDivision,
-    specialtyName: (id) => specialtyById.get(id)?.name ?? id,
+    // Specialty names follow the UI language (seed data has both).
+    specialtyName: (id) => {
+      const s = specialtyById.get(id);
+      if (!s) return id;
+      return getLanguage() === 'bn' ? s.nameBn : s.name;
+    },
     testName: (id) => testById.get(id)?.name ?? id,
     hospital: (id) => hospitalById.get(id),
   };
@@ -43,8 +50,9 @@ async function loadLookups(): Promise<Lookups> {
 
 export function LookupsProvider({ children }: { children: ReactNode }) {
   const { data, error } = useAsync(loadLookups, []);
-  if (error) return <p className="error">Failed to load app data: {error.message}</p>;
-  if (!data) return <p className="muted">Loading…</p>;
+  const { t } = useLanguage();
+  if (error) return <p className="error">{t('common.loadFailed', { message: error.message })}</p>;
+  if (!data) return <p className="muted">{t('common.loading')}</p>;
   return <LookupsContext.Provider value={data}>{children}</LookupsContext.Provider>;
 }
 

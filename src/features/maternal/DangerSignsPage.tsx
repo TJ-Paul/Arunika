@@ -3,20 +3,25 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/ui';
 import { NEWBORN_DANGER_SIGNS, PREGNANCY_DANGER_SIGNS, type DangerSign } from '@/domain/maternal/dangerSigns';
 import { EMERGENCY_NUMBERS } from '@/features/emergency/emergencyNumbers';
+import { localDigits } from '@/i18n/digits';
+import type { MessageKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 type Who = 'pregnancy' | 'newborn';
 
-const LISTS: Record<Who, { title: string; signs: DangerSign[]; specialty: string }> = {
-  pregnancy: { title: 'Mother (pregnancy or after birth)', signs: PREGNANCY_DANGER_SIGNS, specialty: 'gynae' },
-  newborn: { title: 'Newborn baby', signs: NEWBORN_DANGER_SIGNS, specialty: 'paediatrics' },
+/** `title` is a translation key; the page shows it in the current language. */
+const LISTS: Record<Who, { title: MessageKey; signs: DangerSign[]; specialty: string }> = {
+  pregnancy: { title: 'maternal.danger.tabMother', signs: PREGNANCY_DANGER_SIGNS, specialty: 'gynae' },
+  newborn: { title: 'maternal.danger.tabNewborn', signs: NEWBORN_DANGER_SIGNS, specialty: 'paediatrics' },
 };
 
 /**
- * Bilingual danger-sign checklist. Ticking ANY sign shows an urgent
+ * Danger-sign checklist, shown in the current UI language. Ticking ANY sign shows an urgent
  * "go to hospital now" panel with emergency numbers and the nearest hospitals.
  * Pure rules — no AI, no diagnosis.
  */
 export function DangerSignsPage() {
+  const { t, language } = useLanguage();
   const [who, setWho] = useState<Who>('pregnancy');
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const list = LISTS[who];
@@ -32,7 +37,7 @@ export function DangerSignsPage() {
 
   return (
     <>
-      <PageHeader title="Danger signs · বিপদ চিহ্ন" subtitle="If you see ANY of these, go to a hospital immediately" />
+      <PageHeader title={t('maternal.danger.title')} subtitle={t('maternal.danger.subtitle')} />
 
       <div className="tabs">
         {(Object.keys(LISTS) as Who[]).map((w) => (
@@ -44,23 +49,23 @@ export function DangerSignsPage() {
               setChecked(new Set());
             }}
           >
-            {LISTS[w].title}
+            {t(LISTS[w].title)}
           </button>
         ))}
       </div>
 
       {anyChecked && (
         <section className="alert alert-bad urgent">
-          <h2>Go to a hospital now · এখনই হাসপাতালে যান</h2>
-          <p>Do not wait. Take someone with you, and bring any medical papers.</p>
+          <h2>{t('maternal.danger.goNow')}</h2>
+          <p>{t('maternal.danger.dontWait')}</p>
           <div className="row">
             {EMERGENCY_NUMBERS.slice(0, 2).map((n) => (
               <a key={n.number} href={`tel:${n.number}`} className="button">
-                📞 {n.number} — {n.name}
+                📞 {localDigits(n.number, language)} — {language === 'bn' ? n.nameBn : n.name}
               </a>
             ))}
             <Link to={`/nearby?emergency=1&specialty=${list.specialty}`} className="button">
-              🏥 Nearest hospitals
+              {t('maternal.danger.nearest')}
             </Link>
           </div>
         </section>
@@ -72,15 +77,14 @@ export function DangerSignsPage() {
             <label>
               <input type="checkbox" checked={checked.has(s.id)} onChange={() => toggle(s.id)} />
               <span>
-                <strong>{s.bn}</strong>
-                <span className="muted">{s.en}</span>
+                <strong>{s[language]}</strong>
               </span>
             </label>
           </li>
         ))}
       </ul>
 
-      <p className="muted">Based on WHO and UNICEF danger-sign guidance used in Bangladesh. This is not a diagnosis.</p>
+      <p className="muted">{t('maternal.danger.disclaimer')}</p>
     </>
   );
 }

@@ -3,12 +3,17 @@ import { useLookups } from '@/app/LookupsContext';
 import { CompareToggle } from '@/components/CompareToggle';
 import { AsyncView, Card, EmptyState, PageHeader, SourceBadge } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
-import { WEEKDAY_LABEL, formatAddress, formatDateTime, formatMoney } from '@/lib/format';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { formatAddress, formatClock, formatDateTime, formatMoney, weekdayLabel } from '@/lib/format';
 import { services } from '@/services/container';
+import { specialtyLabel } from '../hospitals/labels';
 
 export function DoctorDetailPage() {
   const { id = '' } = useParams();
-  const { specialtyName, hospital } = useLookups();
+  const { specialties, hospital } = useLookups();
+  const { t } = useLanguage();
+  // Specialty names follow the UI language.
+  const specialtyName = (sid: string) => specialtyLabel(specialties, sid);
 
   const state = useAsync(async () => {
     const doctor = await services.directory.getDoctor(id);
@@ -22,7 +27,7 @@ export function DoctorDetailPage() {
     <AsyncView state={state}>
       {({ doctor, nextSlots }) =>
         !doctor ? (
-          <EmptyState message="Doctor not found." />
+          <EmptyState message={t('directory.doctor.notFound')} />
         ) : (
           <>
             <PageHeader
@@ -36,10 +41,11 @@ export function DoctorDetailPage() {
               }
             />
             <p>
-              BMDC Registration: <strong>{doctor.bmdcRegNo}</strong> · {doctor.experienceYears} years of experience
+              {t('directory.doctor.bmdc')} <strong>{doctor.bmdcRegNo}</strong> ·{' '}
+              {t('directory.doctor.yearsExp', { n: doctor.experienceYears })}
             </p>
 
-            <h2>Chambers & schedule</h2>
+            <h2>{t('directory.doctor.chambers')}</h2>
             <div className="list">
               {doctor.chambers.map((c, i) => {
                 const h = hospital(c.hospitalId);
@@ -49,22 +55,24 @@ export function DoctorDetailPage() {
                       <Link to={`/hospitals/${c.hospitalId}`}>
                         <h3>{h?.name}</h3>
                       </Link>
-                      <strong>{c.fee === 0 ? 'Free' : formatMoney(c.fee)}</strong>
+                      <strong>{c.fee === 0 ? t('directory.free') : formatMoney(c.fee)}</strong>
                     </div>
                     {h && <p className="muted">{formatAddress(h.address)}</p>}
                     <ul className="plain">
                       {c.schedule.map((s) => (
                         <li key={`${s.day}-${s.start}`}>
-                          {WEEKDAY_LABEL[s.day]} {s.start}–{s.end}
+                          {weekdayLabel(s.day)} {formatClock(s.start)}–{formatClock(s.end)}
                         </li>
                       ))}
                     </ul>
                     <p>
-                      Next available:{' '}
-                      <strong>{nextSlots[i] ? formatDateTime(nextSlots[i]!.start) : 'Fully booked this week'}</strong>
+                      {t('directory.doctor.nextAvailable')}{' '}
+                      <strong>
+                        {nextSlots[i] ? formatDateTime(nextSlots[i]!.start) : t('directory.doctor.fullyBookedWeek')}
+                      </strong>
                     </p>
                     <Link to={`/book/${doctor.id}?hospital=${c.hospitalId}`} className="button">
-                      Book here
+                      {t('directory.doctor.bookHere')}
                     </Link>
                   </Card>
                 );

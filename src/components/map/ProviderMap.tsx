@@ -9,6 +9,7 @@
  * Kept generic: callers pass plain markers, so other modules (pharmacies,
  * blood banks, ambulances…) can reuse it.
  */
+import { useLanguage } from '@/i18n/LanguageContext';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import type { GeoPoint } from '@/domain/types';
@@ -93,10 +94,11 @@ function CityLabels() {
 
 /** "📍" button on the map that asks for the user's location. */
 function LocateButton({ onLocate, busy }: { onLocate: () => void; busy?: boolean }) {
+  const { t } = useLanguage();
   return (
     <div className="leaflet-top leaflet-right">
       <div className="leaflet-control leaflet-bar">
-        <button type="button" className="map-locate" title="Show my location" onClick={onLocate} disabled={busy}>
+        <button type="button" className="map-locate" title={t('map.locate')} aria-label={t('map.locate')} onClick={onLocate} disabled={busy}>
           {busy ? '…' : '📍'}
         </button>
       </div>
@@ -117,6 +119,7 @@ export function ProviderMap(props: {
   onMapClick?: (point: GeoPoint) => void;
   height?: number;
 }) {
+  const { t } = useLanguage();
   const focus = props.center ?? props.user;
   const center = focus ?? BANGLADESH_CENTRE;
   const zoom = props.zoom ?? (focus ? 13 : 7);
@@ -183,7 +186,7 @@ export function ProviderMap(props: {
               radius={9}
               pathOptions={{ color: '#fff', weight: 3, fillColor: MARKER_COLORS.user, fillOpacity: 1 }}
             >
-              <Popup>You are here</Popup>
+              <Popup>{t('map.youAreHere')}</Popup>
             </CircleMarker>
           </>
         )}
@@ -195,7 +198,7 @@ export function ProviderMap(props: {
             icon={pinIcon(MARKER_COLORS.searchPoint, '★')}
             zIndexOffset={2000}
           >
-            <Popup>{props.searchPoint.label ?? 'Searching around this point'}</Popup>
+            <Popup>{props.searchPoint.label ?? t('map.searchingHere')}</Popup>
           </Marker>
         )}
 

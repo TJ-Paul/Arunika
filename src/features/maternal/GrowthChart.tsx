@@ -1,5 +1,7 @@
 import { MAX_MONTHS, referenceCurve, weightBand } from '@/domain/maternal/growth';
 import type { Sex } from '@/domain/maternal/types';
+import { localDigits } from '@/i18n/digits';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export interface GrowthPoint {
   months: number;
@@ -24,6 +26,7 @@ const BAND_COLOR = { normal: '#15803d', underweight: '#b45309', 'severely-underw
  * (median, −2 SD = underweight line, −3 SD = severely underweight line).
  */
 export function GrowthChart({ sex, points }: { sex: Sex; points: GrowthPoint[] }) {
+  const { t, language } = useLanguage();
   const ref = referenceCurve(sex);
   const line = (key: 'median' | 'minus2' | 'minus3') => path(ref.map((r) => [x(r.month), y(r[key])]));
   // Shaded "healthy" band between −2 SD and the median+ area (kept simple: −2 SD up to chart top).
@@ -32,14 +35,14 @@ export function GrowthChart({ sex, points }: { sex: Sex; points: GrowthPoint[] }
   const sorted = [...points].filter((p) => p.months <= MAX_MONTHS).sort((a, b) => a.months - b.months);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="growth-chart" role="img" aria-label="Weight-for-age growth chart">
+    <svg viewBox={`0 0 ${W} ${H}`} className="growth-chart" role="img" aria-label={t('maternal.chart.aria')}>
       <path d={healthyArea} fill="#dcfce7" opacity={0.6} />
       {/* grid */}
       {[0, 3, 6, 9, 12, 15, 18, 21, 24].map((m) => (
         <g key={m}>
           <line x1={x(m)} x2={x(m)} y1={y(0)} y2={y(MAX_KG)} stroke="#e5e7eb" />
           <text x={x(m)} y={H - 12} textAnchor="middle" fontSize="11" fill="#6b7280">
-            {m}
+            {localDigits(m, language)}
           </text>
         </g>
       ))}
@@ -47,15 +50,15 @@ export function GrowthChart({ sex, points }: { sex: Sex; points: GrowthPoint[] }
         <g key={kg}>
           <line x1={x(0)} x2={x(MAX_MONTHS)} y1={y(kg)} y2={y(kg)} stroke="#e5e7eb" />
           <text x={PAD.left - 6} y={y(kg) + 4} textAnchor="end" fontSize="11" fill="#6b7280">
-            {kg}
+            {localDigits(kg, language)}
           </text>
         </g>
       ))}
       <text x={W / 2} y={H - 0} textAnchor="middle" fontSize="11" fill="#6b7280">
-        Age (months)
+        {t('maternal.chart.xAxis')}
       </text>
       <text x={10} y={PAD.top + 8} fontSize="11" fill="#6b7280">
-        kg
+        {t('maternal.chart.yAxis')}
       </text>
 
       {/* reference lines */}
@@ -78,7 +81,7 @@ export function GrowthChart({ sex, points }: { sex: Sex; points: GrowthPoint[] }
           strokeWidth={1.5}
         >
           <title>
-            {p.weightKg} kg at {p.months.toFixed(1)} months
+            {t('maternal.chart.point', { kg: p.weightKg, months: localDigits(p.months.toFixed(1), language) })}
           </title>
         </circle>
       ))}

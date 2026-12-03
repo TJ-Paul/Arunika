@@ -3,34 +3,40 @@ import { Link, useParams } from 'react-router-dom';
 import { EmptyState, PageHeader, TextField } from '@/components/ui';
 import { ageInMonths, weightBand, type WeightBand } from '@/domain/maternal/growth';
 import { vaccineSchedule, type DoseStatus } from '@/domain/maternal/vaccines';
+import { localDigits } from '@/i18n/digits';
+import type { MessageKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, today } from '@/lib/dates';
 import { services } from '@/services/container';
 import { GrowthChart } from './GrowthChart';
 import { useMaternalRecord } from './useMaternalRecord';
 
-const DOSE_BADGE: Record<DoseStatus, { cls: string; label: string }> = {
-  given: { cls: 'badge-ok', label: 'Given' },
-  due: { cls: 'badge-warn', label: 'Due now' },
-  overdue: { cls: 'badge-bad', label: 'Overdue' },
-  upcoming: { cls: 'badge-neutral', label: 'Upcoming' },
+/** Badge style and translation key for each dose status. */
+const DOSE_BADGE: Record<DoseStatus, { cls: string; label: MessageKey }> = {
+  given: { cls: 'badge-ok', label: 'maternal.dose.given' },
+  due: { cls: 'badge-warn', label: 'maternal.status.dueNow' },
+  overdue: { cls: 'badge-bad', label: 'maternal.dose.overdue' },
+  upcoming: { cls: 'badge-neutral', label: 'maternal.status.upcoming' },
 };
 
-const BAND_TEXT: Record<WeightBand, { cls: string; label: string }> = {
-  normal: { cls: 'badge-ok', label: 'Healthy weight' },
-  underweight: { cls: 'badge-warn', label: 'Underweight — talk to your doctor' },
-  'severely-underweight': { cls: 'badge-bad', label: 'Severely underweight — see a doctor soon' },
+/** Badge style and translation key for each weight-for-age band. */
+const BAND_TEXT: Record<WeightBand, { cls: string; label: MessageKey }> = {
+  normal: { cls: 'badge-ok', label: 'maternal.band.normal' },
+  underweight: { cls: 'badge-warn', label: 'maternal.band.underweight' },
+  'severely-underweight': { cls: 'badge-bad', label: 'maternal.band.severe' },
 };
 
 /** One child's vaccines and growth. */
 export function ChildPage() {
+  const { t, language } = useLanguage();
   const { id = '' } = useParams();
   const { record, error, run } = useMaternalRecord();
   // Date used by the "Mark given" buttons — lets parents record past doses correctly.
   const [givenOn, setGivenOn] = useState(today());
-  if (!record) return <p className="muted">Loading…</p>;
+  if (!record) return <p className="muted">{t('common.loading')}</p>;
 
   const child = record.children.find((c) => c.id === id);
-  if (!child) return <EmptyState message="Child not found." />;
+  if (!child) return <EmptyState message={t('maternal.childNotFound')} />;
 
   const now = today();
   const months = ageInMonths(child.dob, now);
@@ -52,30 +58,31 @@ export function ChildPage() {
     <>
       <PageHeader
         title={child.name}
-        subtitle={`${child.sex === 'female' ? 'Girl' : 'Boy'} · born ${formatDate(child.dob)} · ${
-          months < 1 ? `${Math.floor(months * 4.35)} weeks` : `${Math.floor(months)} months`
-        } old`}
-        actions={<Link to="/mother">← Mother & Baby</Link>}
+        subtitle={t('maternal.childSubtitle', {
+          sex: t(child.sex === 'female' ? 'maternal.girl' : 'maternal.boy'),
+          date: formatDate(child.dob),
+          age:
+            months < 1
+              ? t('maternal.weeksOld', { n: Math.floor(months * 4.35) })
+              : t('maternal.monthsOld', { n: Math.floor(months) }),
+        })}
+        actions={<Link to="/mother">{t('maternal.backToHub')}</Link>}
       />
 
-      {overdue > 0 && (
-        <p className="alert alert-warn">
-          {overdue} vaccine dose(s) overdue. Visit your nearest EPI centre or community clinic — vaccines are free.
-        </p>
-      )}
+      {overdue > 0 && <p className="alert alert-warn">{t('maternal.overdueAlert', { n: overdue })}</p>}
 
-      <h2>Vaccines (Bangladesh EPI)</h2>
+      <h2>{t('maternal.vaccinesTitle')}</h2>
       <div className="filter-bar">
-        <TextField label="Date the dose was given" type="date" value={givenOn} onChange={setGivenOn} />
-        <span className="muted">Pick the date from the vaccination card, then press “Mark given” on each dose.</span>
+        <TextField label={t('maternal.givenOnLabel')} type="date" value={givenOn} onChange={setGivenOn} />
+        <span className="muted">{t('maternal.givenOnHint')}</span>
       </div>
       <table className="table">
         <thead>
           <tr>
-            <th>Vaccine</th>
-            <th>Protects against</th>
-            <th>Due</th>
-            <th>Status</th>
+            <th>{t('maternal.th.vaccine')}</th>
+            <th>{t('maternal.th.protects')}</th>
+            <th>{t('maternal.th.due')}</th>
+            <th>{t('maternal.th.status')}</th>
             <th />
           </tr>
         </thead>
@@ -83,14 +90,14 @@ export function ChildPage() {
           {doses.map((d) => (
             <tr key={d.id}>
               <td>
-                <strong>{d.vaccine}</strong>
-                <div className="muted">{d.ageLabel}</div>
+                <strong>{language === 'bn' ? d.vaccineBn : d.vaccine}</strong>
+                <div className="muted">{language === 'bn' ? d.ageLabelBn : d.ageLabel}</div>
               </td>
-              <td>{d.protectsAgainst}</td>
+              <td>{language === 'bn' ? d.protectsAgainstBn : d.protectsAgainst}</td>
               <td>{formatDate(d.dueDate)}</td>
               <td>
-                <span className={`badge ${DOSE_BADGE[d.status].cls}`}>{DOSE_BADGE[d.status].label}</span>
-                {d.givenOn && <div className="muted">on {formatDate(d.givenOn)}</div>}
+                <span className={`badge ${DOSE_BADGE[d.status].cls}`}>{t(DOSE_BADGE[d.status].label)}</span>
+                {d.givenOn && <div className="muted">{t('maternal.onDate', { date: formatDate(d.givenOn) })}</div>}
               </td>
               <td>
                 {d.status === 'given' ? (
@@ -99,7 +106,7 @@ export function ChildPage() {
                     className="link"
                     onClick={() => run((pid) => services.maternal.unmarkDose(pid, child.id, d.id))}
                   >
-                    Undo
+                    {t('maternal.undo')}
                   </button>
                 ) : (
                   d.status !== 'upcoming' && (
@@ -108,7 +115,9 @@ export function ChildPage() {
                       className="secondary"
                       onClick={() => run((pid) => services.maternal.markDose(pid, child.id, d.id, givenOn))}
                     >
-                      Mark given{givenOn === now ? ' today' : ` on ${formatDate(givenOn)}`}
+                      {givenOn === now
+                        ? t('maternal.markGivenToday')
+                        : t('maternal.markGivenOn', { date: formatDate(givenOn) })}
                     </button>
                   )
                 )}
@@ -118,19 +127,22 @@ export function ChildPage() {
         </tbody>
       </table>
 
-      <h2>Growth</h2>
+      <h2>{t('maternal.growthTitle')}</h2>
       {latestBand && (
         <p>
-          Latest: <strong>{latest.weightKg} kg</strong> on {formatDate(latest.date)}{' '}
-          <span className={`badge ${BAND_TEXT[latestBand].cls}`}>{BAND_TEXT[latestBand].label}</span>
+          {t('maternal.latestLabel')} <strong>{t('maternal.kgValue', { n: latest.weightKg })}</strong>{' '}
+          {t('maternal.onDate', { date: formatDate(latest.date) })}{' '}
+          <span className={`badge ${BAND_TEXT[latestBand].cls}`}>{t(BAND_TEXT[latestBand].label)}</span>
         </p>
       )}
       <GrowthChart sex={child.sex} points={points} />
       <p className="legend muted">
-        <span style={{ color: '#15803d' }}>━</span> WHO median · <span style={{ color: '#b45309' }}>╍</span> underweight
-        line (−2 SD) · <span style={{ color: '#b91c1c' }}>┅</span> severely underweight (−3 SD) · your child’s weights:{' '}
-        <span style={{ color: '#15803d' }}>●</span> healthy <span style={{ color: '#b45309' }}>●</span> underweight{' '}
-        <span style={{ color: '#b91c1c' }}>●</span> severely underweight
+        <span style={{ color: '#15803d' }}>━</span> {t('maternal.legend.median')} ·{' '}
+        <span style={{ color: '#b45309' }}>╍</span> {t('maternal.legend.minus2')} ·{' '}
+        <span style={{ color: '#b91c1c' }}>┅</span> {t('maternal.legend.minus3')} · {t('maternal.legend.points')}{' '}
+        <span style={{ color: '#15803d' }}>●</span> {t('maternal.legend.healthy')}{' '}
+        <span style={{ color: '#b45309' }}>●</span> {t('maternal.legend.underweight')}{' '}
+        <span style={{ color: '#b91c1c' }}>●</span> {t('maternal.legend.severe')}
       </p>
 
       <AddGrowthForm
@@ -143,10 +155,10 @@ export function ChildPage() {
         <table className="table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Age</th>
-              <th>Weight</th>
-              <th>Height</th>
+              <th>{t('maternal.date')}</th>
+              <th>{t('maternal.th.age')}</th>
+              <th>{t('maternal.weight')}</th>
+              <th>{t('maternal.th.height')}</th>
               <th />
             </tr>
           </thead>
@@ -154,16 +166,18 @@ export function ChildPage() {
             {growth.map((g) => (
               <tr key={g.id}>
                 <td>{formatDate(g.date)}</td>
-                <td>{ageInMonths(child.dob, g.date).toFixed(1)} months</td>
-                <td>{g.weightKg} kg</td>
-                <td>{g.heightCm ? `${g.heightCm} cm` : '—'}</td>
+                <td>
+                  {t('maternal.monthsValue', { n: localDigits(ageInMonths(child.dob, g.date).toFixed(1), language) })}
+                </td>
+                <td>{t('maternal.kgValue', { n: g.weightKg })}</td>
+                <td>{g.heightCm ? t('maternal.cmValue', { n: g.heightCm }) : '—'}</td>
                 <td>
                   <button
                     type="button"
                     className="link"
                     onClick={() => run((pid) => services.maternal.removeGrowth(pid, g.id))}
                   >
-                    Remove
+                    {t('maternal.remove')}
                   </button>
                 </td>
               </tr>
@@ -174,8 +188,7 @@ export function ChildPage() {
 
       {error && <p className="error">{error}</p>}
       <p className="muted">
-        Vaccine schedule: Bangladesh EPI. Growth lines: WHO Child Growth Standards (approximate). Not a substitute for
-        your doctor’s check-ups. <Link to="/mother/danger-signs">Newborn danger signs →</Link>
+        {t('maternal.childDisclaimer')} <Link to="/mother/danger-signs">{t('maternal.newbornSignsLink')}</Link>
       </p>
     </>
   );
@@ -186,6 +199,7 @@ function AddGrowthForm({
 }: {
   onSubmit: (date: string, weightKg: number, heightCm?: number) => Promise<boolean>;
 }) {
+  const { t } = useLanguage();
   const [date, setDate] = useState(today());
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
@@ -198,10 +212,10 @@ function AddGrowthForm({
   };
   return (
     <form className="filter-bar" onSubmit={submit}>
-      <TextField label="Date" type="date" value={date} onChange={setDate} required />
-      <TextField label="Weight (kg)" type="number" value={weight} onChange={setWeight} required />
-      <TextField label="Height (cm, optional)" type="number" value={height} onChange={setHeight} />
-      <button type="submit">Add measurement</button>
+      <TextField label={t('maternal.date')} type="date" value={date} onChange={setDate} required />
+      <TextField label={t('maternal.weightKgLabel')} type="number" value={weight} onChange={setWeight} required />
+      <TextField label={t('maternal.heightOptional')} type="number" value={height} onChange={setHeight} />
+      <button type="submit">{t('maternal.addMeasurement')}</button>
     </form>
   );
 }

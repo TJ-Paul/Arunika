@@ -10,31 +10,43 @@ import {
   type ContactStatus,
 } from '@/domain/maternal/pregnancy';
 import type { CareVisit, Pregnancy, Sex } from '@/domain/maternal/types';
+import { localDigits } from '@/i18n/digits';
+import type { MessageKey } from '@/i18n/en';
+import { useLanguage } from '@/i18n/LanguageContext';
+import type { Language } from '@/i18n/runtime';
 import { formatDate, today } from '@/lib/dates';
+import { formatNumber } from '@/lib/format';
 import { services } from '@/services/container';
 import { useMaternalRecord } from './useMaternalRecord';
 
-const CONTACT_BADGE: Record<ContactStatus, { cls: string; label: string }> = {
-  done: { cls: 'badge-ok', label: 'Done' },
-  due: { cls: 'badge-warn', label: 'Due now' },
-  missed: { cls: 'badge-bad', label: 'Missed' },
-  upcoming: { cls: 'badge-neutral', label: 'Upcoming' },
+/** Badge style and translation key for each checkup status. */
+const CONTACT_BADGE: Record<ContactStatus, { cls: string; label: MessageKey }> = {
+  done: { cls: 'badge-ok', label: 'maternal.contact.done' },
+  due: { cls: 'badge-warn', label: 'maternal.status.dueNow' },
+  missed: { cls: 'badge-bad', label: 'maternal.contact.missed' },
+  upcoming: { cls: 'badge-neutral', label: 'maternal.status.upcoming' },
 };
 
-const BP_NOTE: Record<BpLevel, string | undefined> = {
+/** Translation key of the warning shown for the latest blood-pressure reading. */
+const BP_NOTE: Record<BpLevel, MessageKey | undefined> = {
   normal: undefined,
-  high: 'High blood pressure — contact your doctor within a day.',
-  severe: 'Very high blood pressure — go to a hospital now.',
+  high: 'maternal.bpHigh',
+  severe: 'maternal.bpSevere',
 };
+
+/** "120/80" in the current language's digits. */
+const bpText = (sys: number | undefined, dia: number | undefined, language: Language) =>
+  localDigits(`${sys}/${dia}`, language);
 
 /** Week-by-week tracker: schedule, checkup log and warning flags. */
 export function PregnancyPage() {
+  const { t, language } = useLanguage();
   const { record, error, run } = useMaternalRecord();
-  if (!record) return <p className="muted">Loading…</p>;
+  if (!record) return <p className="muted">{t('common.loading')}</p>;
 
   const pregnancy = services.maternal.activePregnancy(record);
   if (!pregnancy) {
-    return <EmptyState message="No pregnancy is being tracked. Start one from the Mother & Baby page." />;
+    return <EmptyState message={t('maternal.noPregnancy')} />;
   }
 
   const visits = record.visits
@@ -52,76 +64,82 @@ export function PregnancyPage() {
   return (
     <>
       <PageHeader
-        title={`Week ${age.weeks} + ${age.days} days`}
-        subtitle={`Trimester ${age.trimester} · due ${formatDate(pregnancy.edd)} · ${
-          age.daysToDue >= 0 ? `${age.daysToDue} days to go` : `${-age.daysToDue} days past due`
-        }`}
-        actions={<Link to="/mother">← Mother & Baby</Link>}
+        title={t('maternal.weekAndDays', { weeks: age.weeks, days: age.days })}
+        subtitle={t('maternal.pregSubtitle', {
+          n: age.trimester,
+          date: formatDate(pregnancy.edd),
+          left:
+            age.daysToDue >= 0
+              ? t('maternal.daysToGoPlain', { n: age.daysToDue })
+              : t('maternal.daysPastDuePlain', { n: -age.daysToDue }),
+        })}
+        actions={<Link to="/mother">{t('maternal.backToHub')}</Link>}
       />
 
       {bpLevel && BP_NOTE[bpLevel] && (
         <p className={bpLevel === 'severe' ? 'alert alert-bad' : 'alert alert-warn'}>
-          {BP_NOTE[bpLevel]} (last reading {latestBp!.bpSystolic}/{latestBp!.bpDiastolic} on{' '}
-          {formatDate(latestBp!.date)})
+          {t(BP_NOTE[bpLevel]!)}{' '}
+          {t('maternal.lastReading', {
+            bp: bpText(latestBp!.bpSystolic, latestBp!.bpDiastolic, language),
+            date: formatDate(latestBp!.date),
+          })}
           {bpLevel === 'severe' && (
             <>
               {' '}
-              <Link to="/nearby?emergency=1&specialty=gynae">Find the nearest hospital →</Link>
+              <Link to="/nearby?emergency=1&specialty=gynae">{t('maternal.findHospital')}</Link>
             </>
           )}
         </p>
       )}
-      {age.daysToDue < 0 && (
-        <p className="alert alert-warn">You are past your due date. Please talk to your doctor about next steps.</p>
-      )}
+      {age.daysToDue < 0 && <p className="alert alert-warn">{t('maternal.pastDue')}</p>}
 
       <RiskNotes
         pregnancy={pregnancy}
         onSave={(riskNotes) => run((id) => services.maternal.updatePregnancy(id, pregnancy.id, { riskNotes }))}
       />
 
-      <h2>Checkup schedule (8 visits, WHO)</h2>
+      <h2>{t('maternal.scheduleTitle')}</h2>
       <table className="table">
         <thead>
           <tr>
-            <th>Visit</th>
-            <th>Around</th>
-            <th>What happens</th>
-            <th>Status</th>
+            <th>{t('maternal.th.visit')}</th>
+            <th>{t('maternal.th.around')}</th>
+            <th>{t('maternal.th.whatHappens')}</th>
+            <th>{t('maternal.th.status')}</th>
           </tr>
         </thead>
         <tbody>
           {schedule.map((c) => (
             <tr key={c.number}>
               <td>
-                ANC {c.number}
-                <div className="muted">week {c.week}</div>
+                {t('maternal.ancN', { n: c.number })}
+                <div className="muted">{t('maternal.weekN', { n: c.week })}</div>
               </td>
               <td>{formatDate(c.date)}</td>
-              <td>{c.focus}</td>
+              <td>{language === 'bn' ? c.focusBn : c.focus}</td>
               <td>
-                <span className={`badge ${CONTACT_BADGE[c.status].cls}`}>{CONTACT_BADGE[c.status].label}</span>
+                <span className={`badge ${CONTACT_BADGE[c.status].cls}`}>{t(CONTACT_BADGE[c.status].label)}</span>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <h2>Checkup log</h2>
+      <h2>{t('maternal.logTitle')}</h2>
       <AddVisitForm
         onSubmit={(v) => run((id) => services.maternal.addVisit(id, { ...v, pregnancyId: pregnancy.id }))}
       />
       {visits.length === 0 ? (
-        <EmptyState message="No checkups logged yet." />
+        <EmptyState message={t('maternal.noVisits')} />
       ) : (
         <table className="table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Blood pressure</th>
-              <th>Weight</th>
-              <th>Haemoglobin</th>
-              <th>Notes</th>
+              <th>{t('maternal.date')}</th>
+              <th>{t('maternal.th.bp')}</th>
+              <th>{t('maternal.weight')}</th>
+              <th>{t('maternal.th.hb')}</th>
+              <th>{t('maternal.notes')}</th>
               <th />
             </tr>
           </thead>
@@ -133,39 +151,38 @@ export function PregnancyPage() {
         </table>
       )}
 
-      <h2>Baby is born?</h2>
+      <h2>{t('maternal.bornTitle')}</h2>
       <BirthForm onSubmit={(input) => run((id) => services.maternal.endPregnancy(id, pregnancy.id, input))} />
 
       {error && <p className="error">{error}</p>}
-      <p className="muted">
-        Warning flags use standard thresholds (BP ≥ 140/90, Hb &lt; 11 g/dL). Always follow your doctor’s advice.
-      </p>
+      <p className="muted">{t('maternal.pregDisclaimer')}</p>
     </>
   );
 }
 
 function VisitRow({ visit: v, onRemove }: { visit: CareVisit; onRemove: () => void }) {
+  const { t, language } = useLanguage();
   const bp = bloodPressureLevel(v.bpSystolic, v.bpDiastolic);
   return (
     <tr>
       <td>
         {formatDate(v.date)}
-        <div className="muted">{v.kind.toUpperCase()}</div>
+        <div className="muted">{t(v.kind === 'pnc' ? 'maternal.kind.pnc' : 'maternal.kind.anc')}</div>
       </td>
       <td>
-        {v.bpSystolic !== undefined ? `${v.bpSystolic}/${v.bpDiastolic}` : '—'}{' '}
-        {bp === 'high' && <span className="badge badge-warn">High</span>}
-        {bp === 'severe' && <span className="badge badge-bad">Very high</span>}
+        {v.bpSystolic !== undefined ? bpText(v.bpSystolic, v.bpDiastolic, language) : '—'}{' '}
+        {bp === 'high' && <span className="badge badge-warn">{t('maternal.bpBadgeHigh')}</span>}
+        {bp === 'severe' && <span className="badge badge-bad">{t('maternal.bpBadgeSevere')}</span>}
       </td>
-      <td>{v.weightKg !== undefined ? `${v.weightKg} kg` : '—'}</td>
+      <td>{v.weightKg !== undefined ? t('maternal.kgValue', { n: v.weightKg }) : '—'}</td>
       <td>
-        {v.hb !== undefined ? `${v.hb} g/dL` : '—'}{' '}
-        {isAnaemic(v.hb) && <span className="badge badge-warn">Low (anaemia)</span>}
+        {v.hb !== undefined ? t('maternal.hbValue', { n: v.hb }) : '—'}{' '}
+        {isAnaemic(v.hb) && <span className="badge badge-warn">{t('maternal.hbLow')}</span>}
       </td>
       <td>{v.notes}</td>
       <td>
         <button type="button" className="link" onClick={onRemove}>
-          Remove
+          {t('maternal.remove')}
         </button>
       </td>
     </tr>
@@ -175,6 +192,7 @@ function VisitRow({ visit: v, onRemove }: { visit: CareVisit; onRemove: () => vo
 const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 
 function AddVisitForm({ onSubmit }: { onSubmit: (v: Omit<CareVisit, 'id' | 'pregnancyId'>) => Promise<boolean> }) {
+  const { t } = useLanguage();
   const [date, setDate] = useState(today());
   const [sys, setSys] = useState('');
   const [dia, setDia] = useState('');
@@ -204,35 +222,53 @@ function AddVisitForm({ onSubmit }: { onSubmit: (v: Omit<CareVisit, 'id' | 'preg
 
   return (
     <form className="filter-bar" onSubmit={submit}>
-      <TextField label="Date" type="date" value={date} onChange={setDate} required />
-      <TextField label="BP top (systolic)" type="number" value={sys} onChange={setSys} placeholder="120" />
-      <TextField label="BP bottom (diastolic)" type="number" value={dia} onChange={setDia} placeholder="80" />
-      <TextField label="Weight (kg)" type="number" step="0.1" value={weight} onChange={setWeight} />
-      <TextField label="Hb (g/dL)" type="number" step="0.1" value={hb} onChange={setHb} />
-      <TextField label="Notes" value={notes} onChange={setNotes} placeholder="e.g. iron tablets given" />
-      <button type="submit" disabled={(sys === '') !== (dia === '')} title="Enter both BP numbers, or neither">
-        Add checkup
+      <TextField label={t('maternal.date')} type="date" value={date} onChange={setDate} required />
+      <TextField
+        label={t('maternal.bpTop')}
+        type="number"
+        value={sys}
+        onChange={setSys}
+        placeholder={formatNumber(120)}
+      />
+      <TextField
+        label={t('maternal.bpBottom')}
+        type="number"
+        value={dia}
+        onChange={setDia}
+        placeholder={formatNumber(80)}
+      />
+      <TextField label={t('maternal.weightKgLabel')} type="number" step="0.1" value={weight} onChange={setWeight} />
+      <TextField label={t('maternal.hbLabel')} type="number" step="0.1" value={hb} onChange={setHb} />
+      <TextField
+        label={t('maternal.notes')}
+        value={notes}
+        onChange={setNotes}
+        placeholder={t('maternal.notesPlaceholder')}
+      />
+      <button type="submit" disabled={(sys === '') !== (dia === '')} title={t('maternal.bpBothHint')}>
+        {t('maternal.addCheckup')}
       </button>
     </form>
   );
 }
 
 function RiskNotes({ pregnancy, onSave }: { pregnancy: Pregnancy; onSave: (notes: string) => void }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [notes, setNotes] = useState(pregnancy.riskNotes ?? '');
   return (
     <Card>
       <div className="card-head">
-        <h3>Risk notes from your doctor</h3>
+        <h3>{t('maternal.riskTitle')}</h3>
         {!editing && (
           <button type="button" className="link" onClick={() => setEditing(true)}>
-            Edit
+            {t('maternal.edit')}
           </button>
         )}
       </div>
       {editing ? (
         <div className="form">
-          <TextField label="e.g. previous C-section, diabetes, twins" value={notes} onChange={setNotes} />
+          <TextField label={t('maternal.riskLabel')} value={notes} onChange={setNotes} />
           <button
             type="button"
             onClick={() => {
@@ -240,11 +276,11 @@ function RiskNotes({ pregnancy, onSave }: { pregnancy: Pregnancy; onSave: (notes
               setEditing(false);
             }}
           >
-            Save
+            {t('common.save')}
           </button>
         </div>
       ) : (
-        <p>{pregnancy.riskNotes ?? <span className="muted">None recorded.</span>}</p>
+        <p>{pregnancy.riskNotes ?? <span className="muted">{t('maternal.noneRecorded')}</span>}</p>
       )}
     </Card>
   );
@@ -255,6 +291,7 @@ function BirthForm({
 }: {
   onSubmit: (input: { date: string; baby?: { name: string; sex: Sex; birthWeightKg?: number } }) => Promise<boolean>;
 }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [date, setDate] = useState(today());
   const [name, setName] = useState('');
@@ -263,7 +300,7 @@ function BirthForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!window.confirm('Mark this pregnancy as ended and add the baby?')) return;
+    if (!window.confirm(t('maternal.confirmBirth'))) return;
     const ok = await onSubmit({
       date,
       baby: name.trim() && sex ? { name, sex: sex as Sex, birthWeightKg: num(weight) } : undefined,
@@ -273,21 +310,21 @@ function BirthForm({
 
   return (
     <form className="card form" onSubmit={submit}>
-      <p className="muted">Congratulations! Add your baby to start their vaccine and growth tracking.</p>
-      <TextField label="Date of birth" type="date" value={date} onChange={setDate} required />
-      <TextField label="Baby’s name (can be changed later)" value={name} onChange={setName} />
+      <p className="muted">{t('maternal.congrats')}</p>
+      <TextField label={t('maternal.dateOfBirth')} type="date" value={date} onChange={setDate} required />
+      <TextField label={t('maternal.babyName')} value={name} onChange={setName} />
       <SelectField
-        label="Sex"
+        label={t('maternal.sex')}
         value={sex}
-        placeholder="Choose"
+        placeholder={t('maternal.choose')}
         options={[
-          { value: 'female', label: 'Girl' },
-          { value: 'male', label: 'Boy' },
+          { value: 'female', label: t('maternal.girl') },
+          { value: 'male', label: t('maternal.boy') },
         ]}
         onChange={setSex}
       />
-      <TextField label="Birth weight (kg)" type="number" step="0.01" value={weight} onChange={setWeight} />
-      <button type="submit">Save birth</button>
+      <TextField label={t('maternal.birthWeight')} type="number" step="0.01" value={weight} onChange={setWeight} />
+      <button type="submit">{t('maternal.saveBirth')}</button>
     </form>
   );
 }

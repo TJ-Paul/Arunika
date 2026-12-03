@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export interface ComparisonRow<T> {
   label: string;
@@ -12,6 +13,7 @@ export function ComparisonTable<T>(props: {
   rows: ComparisonRow<T>[];
   onRemove: (item: T) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="table-scroll">
       <table className="table compare">
@@ -22,7 +24,7 @@ export function ComparisonTable<T>(props: {
               <th key={i}>
                 {props.header(item)}
                 <button type="button" className="link" onClick={() => props.onRemove(item)}>
-                  Remove
+                  {t('directory.compare.remove')}
                 </button>
               </th>
             ))}
