@@ -3,7 +3,7 @@
  * Visual design will be replaced later; keep these props-driven and dumb.
  */
 import type { ReactNode } from 'react';
-import type { ServiceStatus } from '@/domain/types';
+import type { DataSource, PriceBasis, ServiceStatus } from '@/domain/types';
 import { STATUS_LABEL } from '@/lib/format';
 import type { AsyncState } from '@/hooks/useAsync';
 
@@ -23,16 +23,51 @@ export function Card({ children }: { children: ReactNode }) {
   return <article className="card">{children}</article>;
 }
 
+/** Makes the origin of a listing obvious: demo data vs. real but unconfirmed. */
+export function SourceBadge({ source }: { source: DataSource }) {
+  return source === 'sample' ? (
+    <span className="badge badge-neutral" title="Fictional demo data">
+      Sample data
+    </span>
+  ) : (
+    <span className="badge badge-neutral" title="Real facility from public sources; details not yet confirmed">
+      Public listing
+    </span>
+  );
+}
+
+const PRICE_BASIS: Record<PriceBasis, { label: string; title: string }> = {
+  published: { label: 'Published', title: 'From a real published price list' },
+  estimated: { label: 'Estimated', title: 'Filler estimate based on real published prices — not a quote' },
+  sample: { label: 'Sample', title: 'Fictional demo price' },
+};
+
+/** Small label next to every price saying where it came from. */
+export function PriceBasisBadge({ basis }: { basis: PriceBasis }) {
+  const { label, title } = PRICE_BASIS[basis];
+  return (
+    <span className={`badge ${basis === 'published' ? 'badge-ok' : 'badge-neutral'}`} title={title}>
+      {label}
+    </span>
+  );
+}
+
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="badge badge-ok" title="Verified by Arunika">✔ Verified</span>
+    <span className="badge badge-ok" title="Verified by Arunika">
+      ✔ Verified
+    </span>
   ) : (
-    <span className="badge badge-warn" title="Not yet verified">Unverified</span>
+    <span className="badge badge-warn" title="Not yet verified">
+      Unverified
+    </span>
   );
 }
 
 export function StatusBadge({ status }: { status: ServiceStatus }) {
-  const cls = { available: 'badge-ok', limited: 'badge-warn', unavailable: 'badge-bad' }[status];
+  const cls = { available: 'badge-ok', limited: 'badge-warn', unavailable: 'badge-bad', unknown: 'badge-neutral' }[
+    status
+  ];
   return <span className={`badge ${cls}`}>{STATUS_LABEL[status]}</span>;
 }
 
@@ -87,6 +122,8 @@ export function TextField(props: {
   onChange: (value: string) => void;
   placeholder?: string;
   type?: string;
+  /** For number inputs, e.g. "0.1" to allow decimals. Defaults to "any". */
+  step?: string;
   required?: boolean;
 }) {
   return (
@@ -97,6 +134,7 @@ export function TextField(props: {
         value={props.value}
         placeholder={props.placeholder}
         required={props.required}
+        step={props.type === 'number' ? (props.step ?? 'any') : undefined}
         onChange={(e) => props.onChange(e.target.value)}
       />
     </label>

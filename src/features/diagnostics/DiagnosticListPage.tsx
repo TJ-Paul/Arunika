@@ -9,7 +9,9 @@ import {
   EmptyState,
   FilterBar,
   PageHeader,
+  PriceBasisBadge,
   SelectField,
+  SourceBadge,
   TextField,
   VerifiedBadge,
 } from '@/components/ui';
@@ -22,7 +24,7 @@ const FILTER_KEYS = ['q', 'division', 'district', 'test', 'verified'] as const;
 
 export function DiagnosticListPage() {
   const { tests, testName } = useLookups();
-  const { values: f, set, clear } = useQueryFilters(FILTER_KEYS);
+  const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
 
   const state = useAsync(
     () =>
@@ -38,7 +40,10 @@ export function DiagnosticListPage() {
 
   return (
     <>
-      <PageHeader title="Diagnostic Centres" subtitle="Labs and imaging centres with published test prices and report times" />
+      <PageHeader
+        title="Diagnostic Centres"
+        subtitle="Labs and imaging centres with published test prices and report times"
+      />
 
       <FilterBar onClear={clear}>
         <TextField label="Search" value={f.q} onChange={(v) => set('q', v)} placeholder="Name or area" />
@@ -48,8 +53,12 @@ export function DiagnosticListPage() {
           options={tests.map((t) => ({ value: t.id, label: t.name }))}
           onChange={(v) => set('test', v)}
         />
-        <LocationFilters division={f.division} district={f.district} onChange={set} />
-        <CheckboxField label="Verified only" checked={f.verified === '1'} onChange={(c) => set('verified', c ? '1' : '')} />
+        <LocationFilters division={f.division} district={f.district} onChange={setMany} />
+        <CheckboxField
+          label="Verified only"
+          checked={f.verified === '1'}
+          onChange={(c) => set('verified', c ? '1' : '')}
+        />
       </FilterBar>
 
       <AsyncView state={state}>
@@ -67,12 +76,16 @@ export function DiagnosticListPage() {
                       <Link to={`/diagnostics/${c.id}`}>
                         <h3>{c.name}</h3>
                       </Link>
-                      <VerifiedBadge verified={c.verified} />
+                      <span className="row">
+                        <SourceBadge source={c.source} />
+                        <VerifiedBadge verified={c.verified} />
+                      </span>
                     </div>
                     <p className="muted">{formatAddress(c.address)}</p>
                     {selectedTest ? (
                       <p>
-                        {testName(selectedTest.testId)}: <strong>{formatMoney(selectedTest.price)}</strong> · report in{' '}
+                        {testName(selectedTest.testId)}: <strong>{formatMoney(selectedTest.price)}</strong>{' '}
+                        <PriceBasisBadge basis={selectedTest.priceBasis} /> · report in{' '}
                         {formatReportTime(selectedTest.reportHours)}
                         {!selectedTest.available && ' · currently unavailable'}
                       </p>

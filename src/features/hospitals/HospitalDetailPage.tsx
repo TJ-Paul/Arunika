@@ -1,7 +1,18 @@
 import { Link, useParams } from 'react-router-dom';
 import { useLookups } from '@/app/LookupsContext';
 import { CompareToggle } from '@/components/CompareToggle';
-import { AsyncView, Card, EmptyState, PageHeader, StatusBadge, Tag, VerifiedBadge } from '@/components/ui';
+import { LocationCard } from '@/components/LocationCard';
+import {
+  AsyncView,
+  Card,
+  EmptyState,
+  PageHeader,
+  PriceBasisBadge,
+  SourceBadge,
+  StatusBadge,
+  Tag,
+  VerifiedBadge,
+} from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { formatAddress, formatMoney } from '@/lib/format';
 import { services } from '@/services/container';
@@ -31,6 +42,7 @@ export function HospitalDetailPage() {
               subtitle={`${KIND_LABEL[hospital.kind]} · ${OWNERSHIP_LABEL[hospital.ownership]}`}
               actions={
                 <>
+                  <SourceBadge source={hospital.source} />
                   <VerifiedBadge verified={hospital.verified} />
                   <CompareToggle kind="hospitals" id={hospital.id} />
                 </>
@@ -42,16 +54,41 @@ export function HospitalDetailPage() {
                 <h3>Contact</h3>
                 <p>{formatAddress(hospital.address)}</p>
                 <p>
-                  {hospital.address.division} Division · <a href={`tel:${hospital.contact.phone}`}>{hospital.contact.phone}</a>
+                  {hospital.address.division} Division
+                  {hospital.contact.phone && (
+                    <>
+                      {' · '}
+                      <a href={`tel:${hospital.contact.phone}`}>{hospital.contact.phone}</a>
+                    </>
+                  )}
                 </p>
+                {hospital.source === 'public' && (
+                  <p className="muted">
+                    Real facility listed from public sources; not yet confirmed by the facility. Doctors and schedules
+                    shown here are sample data for the demo.
+                  </p>
+                )}
                 {hospital.contact.email && <p>{hospital.contact.email}</p>}
+                {hospital.contact.website && (
+                  <p>
+                    <a href={hospital.contact.website} target="_blank" rel="noreferrer">
+                      {hospital.contact.website}
+                    </a>
+                  </p>
+                )}
+                {hospital.beds !== undefined && <p>{hospital.beds} beds</p>}
                 <p>{hospital.hasEmergency ? '24/7 emergency department' : 'No emergency department'}</p>
                 {hospital.bedChargePerDay !== undefined && (
-                  <p>General bed: {hospital.bedChargePerDay === 0 ? 'Free' : `${formatMoney(hospital.bedChargePerDay)}/day`} (published)</p>
+                  <p>
+                    General bed:{' '}
+                    {hospital.bedChargePerDay === 0 ? 'Free' : `${formatMoney(hospital.bedChargePerDay)}/day`}{' '}
+                    {hospital.bedChargeBasis && <PriceBasisBadge basis={hospital.bedChargeBasis} />}
+                  </p>
                 )}
               </Card>
               <Card>
                 <h3>Facilities</h3>
+                {hospital.facilities.length === 0 && <p className="muted">Not reported yet.</p>}
                 <div className="tags">
                   {hospital.facilities.map((f) => (
                     <Tag key={f}>{f}</Tag>
@@ -59,6 +96,8 @@ export function HospitalDetailPage() {
                 </div>
               </Card>
             </section>
+
+            <LocationCard provider={hospital} />
 
             <h2>Departments & service availability</h2>
             <table className="table">
@@ -99,7 +138,7 @@ export function HospitalDetailPage() {
                     return (
                       <tr key={d.id}>
                         <td>
-                          <Link to={`/doctors/${d.id}`}>{d.name}</Link>
+                          <Link to={`/doctors/${d.id}`}>{d.name}</Link> <SourceBadge source={d.source} />
                         </td>
                         <td>{specialtyName(d.specialtyId)}</td>
                         <td>{formatMoney(chamber.fee)}</td>

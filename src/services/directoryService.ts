@@ -5,7 +5,8 @@
  * by swapping the repository — the filter shapes become API query params.
  */
 import type { DiagnosticCenter, Doctor, Hospital, HospitalKind, ID, Ownership } from '@/domain/types';
-import { matchesText, uniqueSorted } from '@/lib/search';
+import { DISTRICTS_BY_DIVISION } from '@/data/seed/geography';
+import { matchesText } from '@/lib/search';
 import type { DirectoryRepository } from './repositories/contracts';
 
 export interface LocationFilter {
@@ -49,15 +50,11 @@ export function createDirectoryService(repo: DirectoryRepository) {
     listHospitals: () => repo.listHospitals(),
     listDoctors: () => repo.listDoctors(),
     listDiagnosticCenters: () => repo.listDiagnosticCenters(),
+    listDistrictCentres: () => repo.listDistrictCentres(),
 
-    /** Divisions and districts that actually have providers listed. */
-    async listLocations() {
-      const [hospitals, centers] = await Promise.all([repo.listHospitals(), repo.listDiagnosticCenters()]);
-      const addresses = [...hospitals, ...centers].map((p) => p.address);
-      return {
-        divisions: uniqueSorted(addresses.map((a) => a.division)),
-        districts: uniqueSorted(addresses.map((a) => a.district)),
-      };
+    /** All divisions of Bangladesh, each with its districts. */
+    async listLocations(): Promise<Record<string, string[]>> {
+      return DISTRICTS_BY_DIVISION;
     },
 
     async searchHospitals(f: HospitalFilter = {}): Promise<Hospital[]> {

@@ -18,16 +18,41 @@ export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export type Ownership = 'government' | 'private' | 'ngo';
 
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
+/**
+ * How precise a provider's map position is:
+ *  - 'exact': geocoded from the facility's own name
+ *  - 'district': placed at the district centre (approximate)
+ */
+export type LocationPrecision = 'exact' | 'district';
+
+export interface GeoLocation extends GeoPoint {
+  precision: LocationPrecision;
+}
+
+/** Shape of src/data/seed/coordinates.json (written by scripts/geocode.ts). */
+export interface CoordinatesFile {
+  districts: Record<string, GeoPoint>;
+  providers: Record<string, GeoLocation>;
+}
+
 export interface Address {
   division: string;
   district: string;
   area: string;
-  street: string;
+  street?: string;
+  /** Map position, if known. */
+  location?: GeoLocation;
 }
 
 export interface Contact {
-  phone: string;
+  phone?: string;
   email?: string;
+  website?: string;
 }
 
 /** Shared fields for every listed provider (hospital, diagnostic centre, …). */
@@ -39,7 +64,25 @@ export interface ProviderBase {
   contact: Contact;
   /** True once the provider has been verified by the platform. */
   verified: boolean;
+  /**
+   * Where the listing came from:
+   *  - 'sample': fictional demo record
+   *  - 'public': real record compiled from public sources, not yet confirmed
+   */
+  source: DataSource;
+  /** Links to where the public information was found. */
+  sourceUrls?: string[];
 }
+
+export type DataSource = 'sample' | 'public';
+
+/**
+ * Where a price came from:
+ *  - 'published': taken from a real published price list
+ *  - 'estimated': filler based on real published prices for similar providers
+ *  - 'sample': part of a fictional demo record
+ */
+export type PriceBasis = 'published' | 'estimated' | 'sample';
 
 // ---------- Specialties ----------
 
@@ -51,10 +94,17 @@ export interface Specialty {
 
 // ---------- Hospitals ----------
 
-export type HospitalKind = 'hospital' | 'clinic' | 'medical-center';
+export type HospitalKind =
+  | 'medical-college'
+  | 'specialised'
+  | 'district-hospital'
+  | 'hospital'
+  | 'clinic'
+  | 'medical-center';
 
 /** Current availability of a service/department. */
-export type ServiceStatus = 'available' | 'limited' | 'unavailable';
+/** 'unknown' = the provider has not reported a live status yet. */
+export type ServiceStatus = 'available' | 'limited' | 'unavailable' | 'unknown';
 
 export interface Department {
   specialtyId: ID;
@@ -66,8 +116,10 @@ export interface Hospital extends ProviderBase {
   departments: Department[];
   facilities: string[];
   hasEmergency: boolean;
-  /** Published general-ward bed charge per day (BDT), if disclosed. */
+  /** General-ward bed charge per day (BDT), if known. */
   bedChargePerDay?: number;
+  bedChargeBasis?: PriceBasis;
+  beds?: number;
 }
 
 // ---------- Doctors ----------
@@ -89,7 +141,10 @@ export interface Chamber {
 export interface Doctor {
   id: ID;
   name: string;
+  /** Sample doctors use an "S-" prefix so they can never match a real BMDC number. */
   bmdcRegNo: string;
+  /** All doctors are 'sample' until real doctors register on the platform. */
+  source: DataSource;
   degrees: string[];
   specialtyId: ID;
   experienceYears: number;
@@ -111,6 +166,7 @@ export interface TestOffering {
   /** Estimated hours until the report is ready. */
   reportHours: number;
   available: boolean;
+  priceBasis: PriceBasis;
 }
 
 export interface DiagnosticCenter extends ProviderBase {
@@ -119,10 +175,20 @@ export interface DiagnosticCenter extends ProviderBase {
 
 // ---------- Patients & appointments ----------
 
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
 export interface PatientProfile {
   id: ID;
   name: string;
   phone: string;
+  // Optional health details, shown on the printable health card.
+  dob?: string;
+  bloodGroup?: BloodGroup;
+  allergies?: string;
+  conditions?: string;
+  medications?: string;
+  emergencyContact?: { name: string; phone: string };
 }
 
 export type AppointmentStatus = 'booked' | 'cancelled';

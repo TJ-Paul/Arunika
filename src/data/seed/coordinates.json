@@ -1,0 +1,1042 @@
+{
+  "districts": {
+    "Barguna": {
+      "lat": 22.1313358,
+      "lng": 90.1172431
+    },
+    "Barishal": {
+      "lat": 22.4787592,
+      "lng": 90.7089507
+    },
+    "Bhola": {
+      "lat": 22.1435694,
+      "lng": 90.7904089
+    },
+    "Jhalokati": {
+      "lat": 22.6426168,
+      "lng": 90.1990344
+    },
+    "Patuakhali": {
+      "lat": 22.0084243,
+      "lng": 90.3826827
+    },
+    "Pirojpur": {
+      "lat": 22.5095602,
+      "lng": 90.0072495
+    },
+    "Bandarban": {
+      "lat": 21.7769807,
+      "lng": 92.1947811
+    },
+    "Brahmanbaria": {
+      "lat": 23.9605999,
+      "lng": 91.1190893
+    },
+    "Chandpur": {
+      "lat": 23.2482095,
+      "lng": 90.8051661
+    },
+    "Chattogram": {
+      "lat": 22.4225445,
+      "lng": 91.7312913
+    },
+    "Cox's Bazar": {
+      "lat": 21.4420039,
+      "lng": 91.9812464
+    },
+    "Cumilla": {
+      "lat": 23.4208026,
+      "lng": 91.0794553
+    },
+    "Feni": {
+      "lat": 23.0127601,
+      "lng": 91.4049232
+    },
+    "Khagrachhari": {
+      "lat": 22.8498258,
+      "lng": 91.840704
+    },
+    "Lakshmipur": {
+      "lat": 22.8298621,
+      "lng": 90.837194
+    },
+    "Noakhali": {
+      "lat": 22.2540799,
+      "lng": 91.1714399
+    },
+    "Rangamati": {
+      "lat": 22.6509924,
+      "lng": 92.144705
+    },
+    "Dhaka": {
+      "lat": 23.7804927,
+      "lng": 90.3582974
+    },
+    "Faridpur": {
+      "lat": 23.464922,
+      "lng": 89.8619454
+    },
+    "Gazipur": {
+      "lat": 24.093015,
+      "lng": 90.4104183
+    },
+    "Gopalganj": {
+      "lat": 23.1034234,
+      "lng": 89.9078464
+    },
+    "Kishoreganj": {
+      "lat": 24.3408138,
+      "lng": 90.9276833
+    },
+    "Madaripur": {
+      "lat": 23.2340107,
+      "lng": 90.1446079
+    },
+    "Manikganj": {
+      "lat": 23.8329836,
+      "lng": 89.9666878
+    },
+    "Munshiganj": {
+      "lat": 23.525554,
+      "lng": 90.4414313
+    },
+    "Narayanganj": {
+      "lat": 23.7203048,
+      "lng": 90.6126197
+    },
+    "Narsingdi": {
+      "lat": 24.0238335,
+      "lng": 90.8163484
+    },
+    "Rajbari": {
+      "lat": 23.7398373,
+      "lng": 89.5704133
+    },
+    "Shariatpur": {
+      "lat": 23.2355375,
+      "lng": 90.4334379
+    },
+    "Tangail": {
+      "lat": 24.3764006,
+      "lng": 90.0078719
+    },
+    "Bagerhat": {
+      "lat": 22.196722,
+      "lng": 89.7117572
+    },
+    "Chuadanga": {
+      "lat": 23.6033134,
+      "lng": 88.8244029
+    },
+    "Jashore": {
+      "lat": 23.0842444,
+      "lng": 89.1246937
+    },
+    "Jhenaidah": {
+      "lat": 23.4947138,
+      "lng": 89.1254678
+    },
+    "Khulna": {
+      "lat": 22.2071194,
+      "lng": 89.430174
+    },
+    "Kushtia": {
+      "lat": 23.9479142,
+      "lng": 88.9763818
+    },
+    "Magura": {
+      "lat": 23.4674844,
+      "lng": 89.4587858
+    },
+    "Meherpur": {
+      "lat": 23.7887446,
+      "lng": 88.7019892
+    },
+    "Narail": {
+      "lat": 23.1362628,
+      "lng": 89.5474043
+    },
+    "Satkhira": {
+      "lat": 22.1565802,
+      "lng": 89.1919947
+    },
+    "Jamalpur": {
+      "lat": 25.0005218,
+      "lng": 89.7781995
+    },
+    "Mymensingh": {
+      "lat": 24.7226319,
+      "lng": 90.4186808
+    },
+    "Netrokona": {
+      "lat": 24.8861387,
+      "lng": 90.7793896
+    },
+    "Sherpur": {
+      "lat": 25.0934848,
+      "lng": 90.0978252
+    },
+    "Bogura": {
+      "lat": 24.8346718,
+      "lng": 89.3341619
+    },
+    "Chapainawabganj": {
+      "lat": 24.6015389,
+      "lng": 88.2855619
+    },
+    "Joypurhat": {
+      "lat": 25.0660463,
+      "lng": 89.0922603
+    },
+    "Naogaon": {
+      "lat": 24.8734742,
+      "lng": 88.737578
+    },
+    "Natore": {
+      "lat": 24.3951559,
+      "lng": 89.091362
+    },
+    "Pabna": {
+      "lat": 24.0842467,
+      "lng": 89.3444644
+    },
+    "Rajshahi": {
+      "lat": 24.4175035,
+      "lng": 88.6280385
+    },
+    "Sirajganj": {
+      "lat": 24.3993607,
+      "lng": 89.5315833
+    },
+    "Dinajpur": {
+      "lat": 25.637557,
+      "lng": 88.7249959
+    },
+    "Gaibandha": {
+      "lat": 25.3398426,
+      "lng": 89.5392602
+    },
+    "Kurigram": {
+      "lat": 25.8059698,
+      "lng": 89.6434304
+    },
+    "Lalmonirhat": {
+      "lat": 26.1227645,
+      "lng": 89.1621131
+    },
+    "Nilphamari": {
+      "lat": 26.0244712,
+      "lng": 88.9326601
+    },
+    "Panchagarh": {
+      "lat": 26.3209446,
+      "lng": 88.5471139
+    },
+    "Rangpur": {
+      "lat": 25.6347159,
+      "lng": 89.2614535
+    },
+    "Thakurgaon": {
+      "lat": 25.936331,
+      "lng": 88.311688
+    },
+    "Habiganj": {
+      "lat": 24.3345843,
+      "lng": 91.4212122
+    },
+    "Moulvibazar": {
+      "lat": 24.485147,
+      "lng": 91.8802135
+    },
+    "Sunamganj": {
+      "lat": 24.8868103,
+      "lng": 91.3932465
+    },
+    "Sylhet": {
+      "lat": 24.8897395,
+      "lng": 91.9672234
+    }
+  },
+  "providers": {
+    "pub-barguna-district-sadar-hospital": {
+      "lat": 22.1571304,
+      "lng": 90.1242113,
+      "precision": "exact"
+    },
+    "pub-barishal-district-sadar-hospital": {
+      "lat": 22.4787592,
+      "lng": 90.7089507,
+      "precision": "district"
+    },
+    "pub-bhola-district-sadar-hospital": {
+      "lat": 22.1435694,
+      "lng": 90.7904089,
+      "precision": "district"
+    },
+    "pub-jhalokati-district-sadar-hospital": {
+      "lat": 22.6426168,
+      "lng": 90.1990344,
+      "precision": "district"
+    },
+    "pub-patuakhali-district-sadar-hospital": {
+      "lat": 22.0084243,
+      "lng": 90.3826827,
+      "precision": "district"
+    },
+    "pub-pirojpur-district-sadar-hospital": {
+      "lat": 22.5095602,
+      "lng": 90.0072495,
+      "precision": "district"
+    },
+    "pub-bandarban-district-sadar-hospital": {
+      "lat": 21.7769807,
+      "lng": 92.1947811,
+      "precision": "district"
+    },
+    "pub-brahmanbaria-district-sadar-hospital": {
+      "lat": 23.9605999,
+      "lng": 91.1190893,
+      "precision": "district"
+    },
+    "pub-chandpur-district-sadar-hospital": {
+      "lat": 23.2482095,
+      "lng": 90.8051661,
+      "precision": "district"
+    },
+    "pub-chattogram-district-sadar-hospital": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "pub-cox-s-bazar-district-sadar-hospital": {
+      "lat": 21.4408043,
+      "lng": 91.9768903,
+      "precision": "exact"
+    },
+    "pub-cumilla-district-sadar-hospital": {
+      "lat": 23.4208026,
+      "lng": 91.0794553,
+      "precision": "district"
+    },
+    "pub-feni-district-sadar-hospital": {
+      "lat": 23.0127601,
+      "lng": 91.4049232,
+      "precision": "district"
+    },
+    "pub-khagrachhari-district-sadar-hospital": {
+      "lat": 22.8498258,
+      "lng": 91.840704,
+      "precision": "district"
+    },
+    "pub-lakshmipur-district-sadar-hospital": {
+      "lat": 22.9344195,
+      "lng": 90.8326514,
+      "precision": "exact"
+    },
+    "pub-noakhali-district-sadar-hospital": {
+      "lat": 22.2540799,
+      "lng": 91.1714399,
+      "precision": "district"
+    },
+    "pub-rangamati-district-sadar-hospital": {
+      "lat": 22.6602353,
+      "lng": 92.1674113,
+      "precision": "exact"
+    },
+    "pub-dhaka-district-sadar-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-faridpur-district-sadar-hospital": {
+      "lat": 23.464922,
+      "lng": 89.8619454,
+      "precision": "district"
+    },
+    "pub-gazipur-district-sadar-hospital": {
+      "lat": 24.093015,
+      "lng": 90.4104183,
+      "precision": "district"
+    },
+    "pub-gopalganj-district-sadar-hospital": {
+      "lat": 23.1034234,
+      "lng": 89.9078464,
+      "precision": "district"
+    },
+    "pub-kishoreganj-district-sadar-hospital": {
+      "lat": 24.4460767,
+      "lng": 90.7790776,
+      "precision": "exact"
+    },
+    "pub-madaripur-district-sadar-hospital": {
+      "lat": 23.2340107,
+      "lng": 90.1446079,
+      "precision": "district"
+    },
+    "pub-manikganj-district-sadar-hospital": {
+      "lat": 23.8329836,
+      "lng": 89.9666878,
+      "precision": "district"
+    },
+    "pub-munshiganj-district-sadar-hospital": {
+      "lat": 23.525554,
+      "lng": 90.4414313,
+      "precision": "district"
+    },
+    "pub-narayanganj-district-sadar-hospital": {
+      "lat": 23.6268062,
+      "lng": 90.5081212,
+      "precision": "exact"
+    },
+    "pub-narsingdi-district-sadar-hospital": {
+      "lat": 24.0238335,
+      "lng": 90.8163484,
+      "precision": "district"
+    },
+    "pub-rajbari-district-sadar-hospital": {
+      "lat": 23.7501099,
+      "lng": 89.6474783,
+      "precision": "exact"
+    },
+    "pub-shariatpur-district-sadar-hospital": {
+      "lat": 23.2355375,
+      "lng": 90.4334379,
+      "precision": "district"
+    },
+    "pub-tangail-district-sadar-hospital": {
+      "lat": 24.3764006,
+      "lng": 90.0078719,
+      "precision": "district"
+    },
+    "pub-bagerhat-district-sadar-hospital": {
+      "lat": 22.196722,
+      "lng": 89.7117572,
+      "precision": "district"
+    },
+    "pub-chuadanga-district-sadar-hospital": {
+      "lat": 23.635151,
+      "lng": 88.8473622,
+      "precision": "exact"
+    },
+    "pub-jashore-district-sadar-hospital": {
+      "lat": 23.0842444,
+      "lng": 89.1246937,
+      "precision": "district"
+    },
+    "pub-jhenaidah-district-sadar-hospital": {
+      "lat": 23.4947138,
+      "lng": 89.1254678,
+      "precision": "district"
+    },
+    "pub-khulna-district-sadar-hospital": {
+      "lat": 22.2071194,
+      "lng": 89.430174,
+      "precision": "district"
+    },
+    "pub-kushtia-district-sadar-hospital": {
+      "lat": 23.9479142,
+      "lng": 88.9763818,
+      "precision": "district"
+    },
+    "pub-magura-district-sadar-hospital": {
+      "lat": 23.4674844,
+      "lng": 89.4587858,
+      "precision": "district"
+    },
+    "pub-meherpur-district-sadar-hospital": {
+      "lat": 23.7779628,
+      "lng": 88.6420993,
+      "precision": "exact"
+    },
+    "pub-narail-district-sadar-hospital": {
+      "lat": 23.1362628,
+      "lng": 89.5474043,
+      "precision": "district"
+    },
+    "pub-satkhira-district-sadar-hospital": {
+      "lat": 22.1565802,
+      "lng": 89.1919947,
+      "precision": "district"
+    },
+    "pub-jamalpur-district-sadar-hospital": {
+      "lat": 25.0005218,
+      "lng": 89.7781995,
+      "precision": "district"
+    },
+    "pub-mymensingh-district-sadar-hospital": {
+      "lat": 24.7226319,
+      "lng": 90.4186808,
+      "precision": "district"
+    },
+    "pub-netrokona-district-sadar-hospital": {
+      "lat": 24.8717249,
+      "lng": 90.7321918,
+      "precision": "exact"
+    },
+    "pub-sherpur-district-sadar-hospital": {
+      "lat": 25.0191378,
+      "lng": 90.013995,
+      "precision": "exact"
+    },
+    "pub-bogura-district-sadar-hospital": {
+      "lat": 24.8346718,
+      "lng": 89.3341619,
+      "precision": "district"
+    },
+    "pub-chapainawabganj-district-sadar-hospital": {
+      "lat": 24.6015389,
+      "lng": 88.2855619,
+      "precision": "district"
+    },
+    "pub-joypurhat-district-sadar-hospital": {
+      "lat": 25.0660463,
+      "lng": 89.0922603,
+      "precision": "district"
+    },
+    "pub-naogaon-district-sadar-hospital": {
+      "lat": 24.8734742,
+      "lng": 88.737578,
+      "precision": "district"
+    },
+    "pub-natore-district-sadar-hospital": {
+      "lat": 24.4098119,
+      "lng": 88.9840054,
+      "precision": "exact"
+    },
+    "pub-pabna-district-sadar-hospital": {
+      "lat": 24.0166141,
+      "lng": 89.2447365,
+      "precision": "exact"
+    },
+    "pub-rajshahi-district-sadar-hospital": {
+      "lat": 24.4175035,
+      "lng": 88.6280385,
+      "precision": "district"
+    },
+    "pub-sirajganj-district-sadar-hospital": {
+      "lat": 24.3993607,
+      "lng": 89.5315833,
+      "precision": "district"
+    },
+    "pub-dinajpur-district-sadar-hospital": {
+      "lat": 25.6106877,
+      "lng": 88.6331869,
+      "precision": "exact"
+    },
+    "pub-gaibandha-district-sadar-hospital": {
+      "lat": 25.3398426,
+      "lng": 89.5392602,
+      "precision": "district"
+    },
+    "pub-kurigram-district-sadar-hospital": {
+      "lat": 25.8059698,
+      "lng": 89.6434304,
+      "precision": "district"
+    },
+    "pub-lalmonirhat-district-sadar-hospital": {
+      "lat": 26.1227645,
+      "lng": 89.1621131,
+      "precision": "district"
+    },
+    "pub-nilphamari-district-sadar-hospital": {
+      "lat": 25.9695585,
+      "lng": 88.8461242,
+      "precision": "exact"
+    },
+    "pub-panchagarh-district-sadar-hospital": {
+      "lat": 26.3209446,
+      "lng": 88.5471139,
+      "precision": "district"
+    },
+    "pub-rangpur-district-sadar-hospital": {
+      "lat": 25.6347159,
+      "lng": 89.2614535,
+      "precision": "district"
+    },
+    "pub-thakurgaon-district-sadar-hospital": {
+      "lat": 25.936331,
+      "lng": 88.311688,
+      "precision": "district"
+    },
+    "pub-habiganj-district-sadar-hospital": {
+      "lat": 24.3345843,
+      "lng": 91.4212122,
+      "precision": "district"
+    },
+    "pub-moulvibazar-district-sadar-hospital": {
+      "lat": 24.485147,
+      "lng": 91.8802135,
+      "precision": "district"
+    },
+    "pub-sunamganj-district-sadar-hospital": {
+      "lat": 24.8868103,
+      "lng": 91.3932465,
+      "precision": "district"
+    },
+    "pub-sylhet-district-sadar-hospital": {
+      "lat": 24.8897395,
+      "lng": 91.9672234,
+      "precision": "district"
+    },
+    "pub-dhaka-medical-college-hospital": {
+      "lat": 23.7261809,
+      "lng": 90.3976451,
+      "precision": "exact"
+    },
+    "pub-sir-salimullah-medical-college-mitford-hospital": {
+      "lat": 23.7112239,
+      "lng": 90.4010547,
+      "precision": "exact"
+    },
+    "pub-shaheed-suhrawardy-medical-college-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-mugda-medical-college-hospital": {
+      "lat": 23.7323691,
+      "lng": 90.4300418,
+      "precision": "exact"
+    },
+    "pub-kurmitola-general-hospital": {
+      "lat": 23.8192623,
+      "lng": 90.4097811,
+      "precision": "exact"
+    },
+    "pub-shaheed-tajuddin-ahmad-medical-college-hospital": {
+      "lat": 24.0097257,
+      "lng": 90.4236421,
+      "precision": "exact"
+    },
+    "pub-chattogram-medical-college-hospital": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "pub-cumilla-medical-college-hospital": {
+      "lat": 23.4521944,
+      "lng": 91.20249,
+      "precision": "exact"
+    },
+    "pub-cox-s-bazar-medical-college-hospital": {
+      "lat": 21.4239318,
+      "lng": 92.0154214,
+      "precision": "exact"
+    },
+    "pub-abdul-malek-ukil-medical-college-hospital": {
+      "lat": 22.2540799,
+      "lng": 91.1714399,
+      "precision": "district"
+    },
+    "pub-rangamati-medical-college-hospital": {
+      "lat": 22.6509924,
+      "lng": 92.144705,
+      "precision": "district"
+    },
+    "pub-rajshahi-medical-college-hospital": {
+      "lat": 24.4175035,
+      "lng": 88.6280385,
+      "precision": "district"
+    },
+    "pub-shaheed-ziaur-rahman-medical-college-hospital": {
+      "lat": 24.8346718,
+      "lng": 89.3341619,
+      "precision": "district"
+    },
+    "pub-pabna-medical-college-hospital": {
+      "lat": 24.0842467,
+      "lng": 89.3444644,
+      "precision": "district"
+    },
+    "pub-shaheed-m-monsur-ali-medical-college-hospital": {
+      "lat": 24.4487858,
+      "lng": 89.6738213,
+      "precision": "exact"
+    },
+    "pub-khulna-medical-college-hospital": {
+      "lat": 22.2071194,
+      "lng": 89.430174,
+      "precision": "district"
+    },
+    "pub-jashore-medical-college-hospital": {
+      "lat": 23.0842444,
+      "lng": 89.1246937,
+      "precision": "district"
+    },
+    "pub-kushtia-medical-college-hospital": {
+      "lat": 23.9479142,
+      "lng": 88.9763818,
+      "precision": "district"
+    },
+    "pub-satkhira-medical-college-hospital": {
+      "lat": 22.1565802,
+      "lng": 89.1919947,
+      "precision": "district"
+    },
+    "pub-sher-e-bangla-medical-college-hospital": {
+      "lat": 22.4787592,
+      "lng": 90.7089507,
+      "precision": "district"
+    },
+    "pub-patuakhali-medical-college-hospital": {
+      "lat": 22.3629709,
+      "lng": 90.3274614,
+      "precision": "exact"
+    },
+    "pub-sylhet-mag-osmani-medical-college-hospital": {
+      "lat": 24.8897395,
+      "lng": 91.9672234,
+      "precision": "district"
+    },
+    "pub-rangpur-medical-college-hospital": {
+      "lat": 25.7673241,
+      "lng": 89.2327154,
+      "precision": "exact"
+    },
+    "pub-m-abdur-rahim-medical-college-hospital": {
+      "lat": 25.637557,
+      "lng": 88.7249959,
+      "precision": "district"
+    },
+    "pub-mymensingh-medical-college-hospital": {
+      "lat": 24.7226319,
+      "lng": 90.4186808,
+      "precision": "district"
+    },
+    "pub-faridpur-medical-college-hospital": {
+      "lat": 23.5881291,
+      "lng": 89.8352581,
+      "precision": "exact"
+    },
+    "pub-shahid-syed-nazrul-islam-medical-college-hospital": {
+      "lat": 24.3408138,
+      "lng": 90.9276833,
+      "precision": "district"
+    },
+    "pub-bangladesh-medical-university-hospital-formerly-bsmmu": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-national-institute-of-cardiovascular-diseases-nicvd": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-national-institute-of-neurosciences-hospital": {
+      "lat": 23.7761045,
+      "lng": 90.3709144,
+      "precision": "exact"
+    },
+    "pub-national-institute-of-kidney-diseases-urology": {
+      "lat": 23.771495,
+      "lng": 90.36852,
+      "precision": "exact"
+    },
+    "pub-national-institute-of-mental-health-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-national-institute-of-traumatology-orthopaedic-rehabilitation-nitor": {
+      "lat": 23.7735111,
+      "lng": 90.3695891,
+      "precision": "exact"
+    },
+    "pub-national-institute-of-cancer-research-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-national-institute-of-diseases-of-the-chest-hospital": {
+      "lat": 23.7762603,
+      "lng": 90.4087339,
+      "precision": "exact"
+    },
+    "pub-national-institute-of-ent": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-bangladesh-shishu-hospital-institute": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-square-hospitals": {
+      "lat": 23.7531035,
+      "lng": 90.381634,
+      "precision": "exact"
+    },
+    "pub-evercare-hospital-dhaka": {
+      "lat": 23.810247,
+      "lng": 90.4312047,
+      "precision": "exact"
+    },
+    "pub-united-hospital": {
+      "lat": 23.8048297,
+      "lng": 90.4156211,
+      "precision": "exact"
+    },
+    "pub-labaid-specialized-hospital": {
+      "lat": 23.741994,
+      "lng": 90.3830363,
+      "precision": "exact"
+    },
+    "pub-ibn-sina-hospital": {
+      "lat": 23.7516093,
+      "lng": 90.3689082,
+      "precision": "exact"
+    },
+    "pub-popular-medical-college-hospital": {
+      "lat": 23.7385741,
+      "lng": 90.3797279,
+      "precision": "exact"
+    },
+    "pub-green-life-medical-college-hospital": {
+      "lat": 23.7461412,
+      "lng": 90.3854888,
+      "precision": "exact"
+    },
+    "pub-anwer-khan-modern-medical-college-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-bangladesh-specialized-hospital": {
+      "lat": 23.7765015,
+      "lng": 90.3627378,
+      "precision": "exact"
+    },
+    "pub-universal-medical-college-hospital": {
+      "lat": 23.7766326,
+      "lng": 90.3953894,
+      "precision": "exact"
+    },
+    "pub-enam-medical-college-hospital": {
+      "lat": 23.8374086,
+      "lng": 90.2529917,
+      "precision": "exact"
+    },
+    "pub-tairunnessa-memorial-medical-college-hospital": {
+      "lat": 23.930489,
+      "lng": 90.3891973,
+      "precision": "exact"
+    },
+    "pub-evercare-hospital-chattogram": {
+      "lat": 22.4019658,
+      "lng": 91.8497017,
+      "precision": "exact"
+    },
+    "pub-park-view-hospital": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "pub-max-hospital-diagnostic": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "pub-imperial-hospital": {
+      "lat": 22.3591808,
+      "lng": 91.7953144,
+      "precision": "exact"
+    },
+    "pub-eastern-medical-college-hospital": {
+      "lat": 23.4789692,
+      "lng": 91.0731361,
+      "precision": "exact"
+    },
+    "pub-jalalabad-ragib-rabeya-medical-college-hospital": {
+      "lat": 24.9134102,
+      "lng": 91.8523865,
+      "precision": "exact"
+    },
+    "pub-north-east-medical-college-hospital": {
+      "lat": 24.8649438,
+      "lng": 91.8567601,
+      "precision": "exact"
+    },
+    "pub-mount-adora-hospital": {
+      "lat": 24.909563,
+      "lng": 91.8441309,
+      "precision": "exact"
+    },
+    "pub-islami-bank-medical-college-hospital": {
+      "lat": 24.4175035,
+      "lng": 88.6280385,
+      "precision": "district"
+    },
+    "pub-gazi-medical-college-hospital": {
+      "lat": 22.2071194,
+      "lng": 89.430174,
+      "precision": "district"
+    },
+    "pub-khulna-city-medical-college-hospital": {
+      "lat": 22.2071194,
+      "lng": 89.430174,
+      "precision": "district"
+    },
+    "pub-prime-medical-college-hospital": {
+      "lat": 25.6347159,
+      "lng": 89.2614535,
+      "precision": "district"
+    },
+    "pub-community-based-medical-college-hospital": {
+      "lat": 24.6685119,
+      "lng": 90.4037664,
+      "precision": "exact"
+    },
+    "pub-rahat-anwar-hospital": {
+      "lat": 22.4787592,
+      "lng": 90.7089507,
+      "precision": "district"
+    },
+    "pub-kumudini-hospital": {
+      "lat": 24.0974792,
+      "lng": 90.093821,
+      "precision": "exact"
+    },
+    "pub-birdem-general-hospital": {
+      "lat": 23.7391345,
+      "lng": 90.3964427,
+      "precision": "exact"
+    },
+    "pub-holy-family-red-crescent-medical-college-hospital": {
+      "lat": 23.7467689,
+      "lng": 90.4031952,
+      "precision": "exact"
+    },
+    "pub-ad-din-women-s-medical-college-hospital": {
+      "lat": 23.7485032,
+      "lng": 90.4050678,
+      "precision": "exact"
+    },
+    "pub-ahsania-mission-cancer-general-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-icddr-b-dhaka-hospital": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-centre-for-the-rehabilitation-of-the-paralysed-crp": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-tmss-medical-college-rafatullah-community-hospital": {
+      "lat": 24.8346718,
+      "lng": 89.3341619,
+      "precision": "district"
+    },
+    "pub-dc-pdc-dhanmondi": {
+      "lat": 23.7390158,
+      "lng": 90.3816595,
+      "precision": "exact"
+    },
+    "pub-dc-pdc-mirpur": {
+      "lat": 23.7718031,
+      "lng": 90.3674505,
+      "precision": "exact"
+    },
+    "pub-dc-pdc-chattogram": {
+      "lat": 22.688355,
+      "lng": 91.7897534,
+      "precision": "exact"
+    },
+    "pub-dc-pdc-rangpur": {
+      "lat": 25.6347159,
+      "lng": 89.2614535,
+      "precision": "district"
+    },
+    "pub-dc-labaid-diagnostic-dhaka": {
+      "lat": 23.7103861,
+      "lng": 90.4245387,
+      "precision": "exact"
+    },
+    "pub-dc-ibn-sina-diagnostic-dhaka": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "pub-dc-chevron-chattogram": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "pub-dc-epic-chattogram": {
+      "lat": 22.3426852,
+      "lng": 91.8359883,
+      "precision": "exact"
+    },
+    "h-dhaka-central": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "h-gulshan-care": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "h-mirpur-mother": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "h-ctg-port": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "h-ctg-district": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "h-sylhet-valley": {
+      "lat": 24.8897395,
+      "lng": 91.9672234,
+      "precision": "district"
+    },
+    "h-rajshahi-north": {
+      "lat": 24.4175035,
+      "lng": 88.6280385,
+      "precision": "district"
+    },
+    "h-khulna-upazila": {
+      "lat": 22.2071194,
+      "lng": 89.430174,
+      "precision": "district"
+    },
+    "dc-popular-lab": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "dc-dcgh-lab": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "dc-gulshan-imaging": {
+      "lat": 23.7804927,
+      "lng": 90.3582974,
+      "precision": "district"
+    },
+    "dc-ctg-medilab": {
+      "lat": 22.4225445,
+      "lng": 91.7312913,
+      "precision": "district"
+    },
+    "dc-sylhet-health": {
+      "lat": 24.8897395,
+      "lng": 91.9672234,
+      "precision": "district"
+    }
+  }
+}

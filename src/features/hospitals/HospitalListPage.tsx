@@ -10,6 +10,7 @@ import {
   FilterBar,
   PageHeader,
   SelectField,
+  SourceBadge,
   Tag,
   TextField,
   VerifiedBadge,
@@ -25,7 +26,7 @@ const FILTER_KEYS = ['q', 'division', 'district', 'specialty', 'kind', 'ownershi
 
 export function HospitalListPage() {
   const { specialties } = useLookups();
-  const { values: f, set, clear } = useQueryFilters(FILTER_KEYS);
+  const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
 
   const state = useAsync(
     () =>
@@ -44,11 +45,14 @@ export function HospitalListPage() {
 
   return (
     <>
-      <PageHeader title="Hospital Directory" subtitle="Government, private and NGO hospitals, clinics and medical centres" />
+      <PageHeader
+        title="Hospital Directory"
+        subtitle="Government, private and NGO hospitals, clinics and medical centres"
+      />
 
       <FilterBar onClear={clear}>
         <TextField label="Search" value={f.q} onChange={(v) => set('q', v)} placeholder="Name or area" />
-        <LocationFilters division={f.division} district={f.district} onChange={set} />
+        <LocationFilters division={f.division} district={f.district} onChange={setMany} />
         <SelectField
           label="Department"
           value={f.specialty}
@@ -67,8 +71,16 @@ export function HospitalListPage() {
           options={Object.entries(OWNERSHIP_LABEL).map(([value, label]) => ({ value, label }))}
           onChange={(v) => set('ownership', v)}
         />
-        <CheckboxField label="Emergency" checked={f.emergency === '1'} onChange={(c) => set('emergency', c ? '1' : '')} />
-        <CheckboxField label="Verified only" checked={f.verified === '1'} onChange={(c) => set('verified', c ? '1' : '')} />
+        <CheckboxField
+          label="Emergency"
+          checked={f.emergency === '1'}
+          onChange={(c) => set('emergency', c ? '1' : '')}
+        />
+        <CheckboxField
+          label="Verified only"
+          checked={f.verified === '1'}
+          onChange={(c) => set('verified', c ? '1' : '')}
+        />
       </FilterBar>
 
       <AsyncView state={state}>
@@ -84,7 +96,10 @@ export function HospitalListPage() {
                     <Link to={`/hospitals/${h.id}`}>
                       <h3>{h.name}</h3>
                     </Link>
-                    <VerifiedBadge verified={h.verified} />
+                    <span className="row">
+                      <SourceBadge source={h.source} />
+                      <VerifiedBadge verified={h.verified} />
+                    </span>
                   </div>
                   <p className="muted">
                     {KIND_LABEL[h.kind]} · {OWNERSHIP_LABEL[h.ownership]} · {formatAddress(h.address)}

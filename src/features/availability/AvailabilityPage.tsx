@@ -1,7 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useLookups } from '@/app/LookupsContext';
 import { LocationFilters } from '@/components/LocationFilters';
-import { AsyncView, EmptyState, FilterBar, PageHeader, SelectField, StatusBadge } from '@/components/ui';
+import {
+  AsyncView,
+  EmptyState,
+  FilterBar,
+  PageHeader,
+  PriceBasisBadge,
+  SelectField,
+  StatusBadge,
+} from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { useQueryFilters } from '@/hooks/useQueryFilters';
 import { formatDateTime, formatMoney, formatReportTime } from '@/lib/format';
@@ -14,13 +22,16 @@ const FILTER_KEYS = ['mode', 'specialty', 'test', 'division', 'district'] as con
  * slots) or by diagnostic test (centres that perform it).
  */
 export function AvailabilityPage() {
-  const { values: f, set, clear } = useQueryFilters(FILTER_KEYS);
+  const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
   const { specialties, tests } = useLookups();
   const mode = f.mode === 'test' ? 'test' : 'specialty';
 
   return (
     <>
-      <PageHeader title="Service Availability" subtitle="Find which hospitals, doctors and labs can serve you right now" />
+      <PageHeader
+        title="Service Availability"
+        subtitle="Find which hospitals, doctors and labs can serve you right now"
+      />
 
       <div className="tabs">
         <button className={mode === 'specialty' ? 'active' : ''} onClick={() => set('mode', '')}>
@@ -49,7 +60,7 @@ export function AvailabilityPage() {
             onChange={(v) => set('test', v)}
           />
         )}
-        <LocationFilters division={f.division} district={f.district} onChange={set} />
+        <LocationFilters division={f.division} district={f.district} onChange={setMany} />
       </FilterBar>
 
       {mode === 'specialty' ? (
@@ -75,7 +86,11 @@ interface ResultProps {
 function SpecialtyResults({ specialtyId, division, district }: ResultProps & { specialtyId: string }) {
   const { hospital } = useLookups();
   const state = useAsync(
-    () => services.availability.bySpecialty(specialtyId, { division: division || undefined, district: district || undefined }),
+    () =>
+      services.availability.bySpecialty(specialtyId, {
+        division: division || undefined,
+        district: district || undefined,
+      }),
     [specialtyId, division, district],
   );
 
@@ -119,9 +134,7 @@ function SpecialtyResults({ specialtyId, division, district }: ResultProps & { s
                         <div className="muted">{nextSlot ? hospital(nextSlot.hospitalId)?.name : '—'}</div>
                       </td>
                       <td>{nextSlot ? formatDateTime(nextSlot.start) : 'Fully booked'}</td>
-                      <td>
-                        {nextSlot && <Link to={`/book/${doctor.id}?hospital=${nextSlot.hospitalId}`}>Book</Link>}
-                      </td>
+                      <td>{nextSlot && <Link to={`/book/${doctor.id}?hospital=${nextSlot.hospitalId}`}>Book</Link>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -160,9 +173,13 @@ function TestResults({ testId, division, district }: ResultProps & { testId: str
                 <tr key={center.id}>
                   <td>
                     <Link to={`/diagnostics/${center.id}`}>{center.name}</Link>
-                    <div className="muted">{center.address.area}, {center.address.district}</div>
+                    <div className="muted">
+                      {center.address.area}, {center.address.district}
+                    </div>
                   </td>
-                  <td>{formatMoney(offering.price)}</td>
+                  <td>
+                    {formatMoney(offering.price)} <PriceBasisBadge basis={offering.priceBasis} />
+                  </td>
                   <td>{formatReportTime(offering.reportHours)}</td>
                   <td>
                     <StatusBadge status={offering.available ? 'available' : 'unavailable'} />

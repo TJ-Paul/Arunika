@@ -10,8 +10,8 @@ import { services } from '@/services/container';
 interface Lookups {
   specialties: Specialty[];
   tests: DiagnosticTest[];
-  divisions: string[];
-  districts: string[];
+  /** Division → its districts (all 8 divisions, 64 districts). */
+  districtsByDivision: Record<string, string[]>;
   specialtyName: (id: string) => string;
   testName: (id: string) => string;
   hospital: (id: string) => Hospital | undefined;
@@ -21,7 +21,7 @@ const LookupsContext = createContext<Lookups | null>(null);
 
 async function loadLookups(): Promise<Lookups> {
   const { directory } = services;
-  const [specialties, tests, hospitals, locations] = await Promise.all([
+  const [specialties, tests, hospitals, districtsByDivision] = await Promise.all([
     directory.listSpecialties(),
     directory.listDiagnosticTests(),
     directory.listHospitals(),
@@ -34,7 +34,7 @@ async function loadLookups(): Promise<Lookups> {
   return {
     specialties,
     tests,
-    ...locations,
+    districtsByDivision,
     specialtyName: (id) => specialtyById.get(id)?.name ?? id,
     testName: (id) => testById.get(id)?.name ?? id,
     hospital: (id) => hospitalById.get(id),

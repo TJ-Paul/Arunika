@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useLookups } from '@/app/LookupsContext';
 import { CompareToggle } from '@/components/CompareToggle';
-import { AsyncView, Card, EmptyState, PageHeader, VerifiedBadge } from '@/components/ui';
+import { AsyncView, Card, EmptyState, PageHeader, SourceBadge } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { WEEKDAY_LABEL, formatAddress, formatDateTime, formatMoney } from '@/lib/format';
 import { services } from '@/services/container';
@@ -30,7 +30,7 @@ export function DoctorDetailPage() {
               subtitle={`${specialtyName(doctor.specialtyId)} · ${doctor.degrees.join(', ')}`}
               actions={
                 <>
-                  <VerifiedBadge verified={doctor.verified} />
+                  <SourceBadge source={doctor.source} />
                   <CompareToggle kind="doctors" id={doctor.id} />
                 </>
               }
@@ -60,7 +60,8 @@ export function DoctorDetailPage() {
                       ))}
                     </ul>
                     <p>
-                      Next available: <strong>{nextSlots[i] ? formatDateTime(nextSlots[i]!.start) : 'Fully booked this week'}</strong>
+                      Next available:{' '}
+                      <strong>{nextSlots[i] ? formatDateTime(nextSlots[i]!.start) : 'Fully booked this week'}</strong>
                     </p>
                     <Link to={`/book/${doctor.id}?hospital=${c.hospitalId}`} className="button">
                       Book here

@@ -13,11 +13,13 @@ import type {
   DiagnosticCenter,
   DiagnosticTest,
   Doctor,
+  GeoPoint,
   Hospital,
   ID,
   PatientProfile,
   Specialty,
 } from '@/domain/types';
+import type { MaternalRecord } from '@/domain/maternal/types';
 
 export interface DirectoryRepository {
   listSpecialties(): Promise<Specialty[]>;
@@ -28,6 +30,8 @@ export interface DirectoryRepository {
   listDiagnosticTests(): Promise<DiagnosticTest[]>;
   listDiagnosticCenters(): Promise<DiagnosticCenter[]>;
   getDiagnosticCenter(id: ID): Promise<DiagnosticCenter | undefined>;
+  /** Approximate centre point of each district, keyed by district name. */
+  listDistrictCentres(): Promise<Record<string, GeoPoint>>;
 }
 
 export interface AppointmentQuery {
@@ -45,4 +49,10 @@ export interface AppointmentRepository {
 export interface ProfileRepository {
   getCurrent(): Promise<PatientProfile | undefined>;
   save(profile: PatientProfile): Promise<PatientProfile>;
+}
+
+/** Mother & newborn records, one document per patient. */
+export interface MaternalRepository {
+  load(patientId: ID): Promise<MaternalRecord>;
+  save(patientId: ID, record: MaternalRecord): Promise<void>;
 }

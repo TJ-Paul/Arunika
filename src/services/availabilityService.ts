@@ -23,7 +23,7 @@ export interface TestAvailability {
   offering: TestOffering;
 }
 
-const STATUS_ORDER: Record<ServiceStatus, number> = { available: 0, limited: 1, unavailable: 2 };
+const STATUS_ORDER: Record<ServiceStatus, number> = { available: 0, limited: 1, unknown: 2, unavailable: 3 };
 
 export function createAvailabilityService(directory: DirectoryService, appointments: AppointmentService) {
   return {
@@ -44,9 +44,7 @@ export function createAvailabilityService(directory: DirectoryService, appointme
         doctors.map(async (doctor) => ({ doctor, nextSlot: await appointments.getNextAvailable(doctor.id) })),
       );
       // Soonest first; fully booked doctors last.
-      doctorAvailability.sort(
-        (a, b) => (a.nextSlot?.start ?? '￿').localeCompare(b.nextSlot?.start ?? '￿'),
-      );
+      doctorAvailability.sort((a, b) => (a.nextSlot?.start ?? '￿').localeCompare(b.nextSlot?.start ?? '￿'));
 
       return { departments, doctors: doctorAvailability };
     },
@@ -55,7 +53,9 @@ export function createAvailabilityService(directory: DirectoryService, appointme
       const centers = await directory.searchDiagnosticCenters({ ...location, testId });
       return centers
         .map((center) => ({ center, offering: center.tests.find((t) => t.testId === testId)! }))
-        .sort((a, b) => Number(b.offering.available) - Number(a.offering.available) || a.offering.price - b.offering.price);
+        .sort(
+          (a, b) => Number(b.offering.available) - Number(a.offering.available) || a.offering.price - b.offering.price,
+        );
     },
   };
 }

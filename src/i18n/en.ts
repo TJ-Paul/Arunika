@@ -1,0 +1,41 @@
+/** English UI text. The source of truth: every key here must exist in bn.ts. */
+export const en = {
+  'nav.mother': 'Mother & Baby',
+  'nav.nearby': 'Find Nearby',
+  'nav.hospitals': 'Hospitals',
+  'nav.doctors': 'Doctors',
+  'nav.diagnostics': 'Diagnostics',
+  'nav.availability': 'Find Availability',
+  'nav.compare': 'Compare',
+  'nav.appointments': 'My Appointments',
+  'nav.emergency': 'Emergency',
+  'nav.setupProfile': 'Set up profile',
+  'nav.language': 'বাংলা',
+
+  'home.title': 'National Healthcare Network',
+  'home.subtitle': 'Find, compare and book healthcare across Bangladesh',
+  'home.mother.title': 'Mother & Baby',
+  'home.mother.text': 'Pregnancy week by week, checkups, danger signs, baby vaccines and growth.',
+  'home.nearby.title': 'Find Nearby',
+  'home.nearby.text': 'Map of hospitals and labs near you, or near a relative in another city.',
+  'home.hospitals.title': 'Hospital Directory',
+  'home.hospitals.text': 'Government, private and NGO hospitals in all 64 districts.',
+  'home.doctors.title': 'Specialist Doctors',
+  'home.doctors.text': 'Specialists, their chambers, fees and schedules.',
+  'home.diagnostics.title': 'Diagnostic Centres',
+  'home.diagnostics.text': 'Available tests, prices and report turnaround times.',
+  'home.availability.title': 'Service Availability',
+  'home.availability.text': 'Where a department is open, which doctor has a free slot, which lab does a test.',
+  'home.compare.title': 'Compare',
+  'home.compare.text': 'Compare hospitals, doctors and labs side by side.',
+  'home.appointments.title': 'My Appointments',
+  'home.appointments.text': 'Book and manage appointments anywhere from one account.',
+  'home.emergency.title': 'Emergency',
+  'home.emergency.text': 'Helplines and the nearest emergency hospital.',
+  'home.healthCard.title': 'Health Card',
+  'home.healthCard.text': 'Blood group, allergies and medicines on one printable card.',
+
+  'footer.disclaimer': 'Prototype · not for medical use · see labels for which data is real',
+} as const;
+
+export type MessageKey = keyof typeof en;

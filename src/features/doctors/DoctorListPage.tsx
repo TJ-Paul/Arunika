@@ -11,7 +11,7 @@ import {
   PageHeader,
   SelectField,
   TextField,
-  VerifiedBadge,
+  SourceBadge,
 } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { useQueryFilters } from '@/hooks/useQueryFilters';
@@ -24,7 +24,7 @@ const FEE_OPTIONS = [500, 1000, 1500, 2000].map((n) => ({ value: String(n), labe
 
 export function DoctorListPage() {
   const { specialties, specialtyName, hospital } = useLookups();
-  const { values: f, set, clear } = useQueryFilters(FILTER_KEYS);
+  const { values: f, set, setMany, clear } = useQueryFilters(FILTER_KEYS);
 
   const hospitalsState = useAsync(() => services.directory.listHospitals(), []);
 
@@ -54,15 +54,25 @@ export function DoctorListPage() {
           options={specialties.map((s) => ({ value: s.id, label: `${s.name} (${s.nameBn})` }))}
           onChange={(v) => set('specialty', v)}
         />
-        <LocationFilters division={f.division} district={f.district} onChange={set} />
+        <LocationFilters division={f.division} district={f.district} onChange={setMany} />
         <SelectField
           label="Hospital"
           value={f.hospital}
           options={(hospitalsState.data ?? []).map((h) => ({ value: h.id, label: h.name }))}
           onChange={(v) => set('hospital', v)}
         />
-        <SelectField label="Fee" value={f.maxFee} options={FEE_OPTIONS} onChange={(v) => set('maxFee', v)} placeholder="Any" />
-        <CheckboxField label="Verified only" checked={f.verified === '1'} onChange={(c) => set('verified', c ? '1' : '')} />
+        <SelectField
+          label="Fee"
+          value={f.maxFee}
+          options={FEE_OPTIONS}
+          onChange={(v) => set('maxFee', v)}
+          placeholder="Any"
+        />
+        <CheckboxField
+          label="Verified only"
+          checked={f.verified === '1'}
+          onChange={(c) => set('verified', c ? '1' : '')}
+        />
       </FilterBar>
 
       <AsyncView state={state}>
@@ -78,7 +88,7 @@ export function DoctorListPage() {
                     <Link to={`/doctors/${d.id}`}>
                       <h3>{d.name}</h3>
                     </Link>
-                    <VerifiedBadge verified={d.verified} />
+                    <SourceBadge source={d.source} />
                   </div>
                   <p>
                     {specialtyName(d.specialtyId)} · {d.degrees.join(', ')} · {d.experienceYears} yrs experience

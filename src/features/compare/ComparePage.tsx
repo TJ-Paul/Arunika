@@ -1,7 +1,15 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { MAX_COMPARE, useCompare, type CompareKind } from '@/app/CompareContext';
 import { useLookups } from '@/app/LookupsContext';
-import { AsyncView, EmptyState, PageHeader, StatusBadge, VerifiedBadge } from '@/components/ui';
+import {
+  AsyncView,
+  EmptyState,
+  PageHeader,
+  PriceBasisBadge,
+  SourceBadge,
+  StatusBadge,
+  VerifiedBadge,
+} from '@/components/ui';
 import type { DiagnosticCenter, Doctor, Hospital } from '@/domain/types';
 import { useAsync } from '@/hooks/useAsync';
 import { formatDateTime, formatMoney, formatReportTime } from '@/lib/format';
@@ -33,7 +41,13 @@ export function ComparePage() {
       <PageHeader
         title="Compare"
         subtitle={`Compare up to ${MAX_COMPARE} providers side by side using their published information`}
-        actions={ids.length > 0 && <button className="secondary" onClick={() => clear(active)}>Clear</button>}
+        actions={
+          ids.length > 0 && (
+            <button className="secondary" onClick={() => clear(active)}>
+              Clear
+            </button>
+          )
+        }
       />
       <div className="tabs">
         {TABS.map((t) => (
@@ -73,13 +87,22 @@ function HospitalCompare({ ids }: { ids: string[] }) {
           onRemove={(h) => toggle('hospitals', h.id)}
           header={(h) => <Link to={`/hospitals/${h.id}`}>{h.name}</Link>}
           rows={[
+            { label: 'Data', render: (h) => <SourceBadge source={h.source} /> },
             { label: 'Verified', render: (h) => <VerifiedBadge verified={h.verified} /> },
             { label: 'Type', render: (h) => `${KIND_LABEL[h.kind]} · ${OWNERSHIP_LABEL[h.ownership]}` },
             { label: 'Location', render: (h) => `${h.address.area}, ${h.address.district}` },
             { label: 'Emergency', render: (h) => (h.hasEmergency ? 'Yes, 24/7' : 'No') },
             {
               label: 'Bed charge / day',
-              render: (h) => (h.bedChargePerDay === undefined ? '—' : h.bedChargePerDay === 0 ? 'Free' : formatMoney(h.bedChargePerDay)),
+              render: (h) =>
+                h.bedChargePerDay === undefined ? (
+                  '—'
+                ) : (
+                  <>
+                    {h.bedChargePerDay === 0 ? 'Free' : formatMoney(h.bedChargePerDay)}{' '}
+                    {h.bedChargeBasis && <PriceBasisBadge basis={h.bedChargeBasis} />}
+                  </>
+                ),
             },
             {
               label: 'Departments',
@@ -120,7 +143,7 @@ function DoctorCompare({ ids }: { ids: string[] }) {
           onRemove={({ doctor }) => toggle('doctors', doctor.id)}
           header={({ doctor }) => <Link to={`/doctors/${doctor.id}`}>{doctor.name}</Link>}
           rows={[
-            { label: 'Verified', render: ({ doctor }) => <VerifiedBadge verified={doctor.verified} /> },
+            { label: 'Data', render: ({ doctor }) => <SourceBadge source={doctor.source} /> },
             { label: 'Specialty', render: ({ doctor }) => specialtyName(doctor.specialtyId) },
             { label: 'Qualifications', render: ({ doctor }) => doctor.degrees.join(', ') },
             { label: 'Experience', render: ({ doctor }) => `${doctor.experienceYears} years` },
@@ -177,7 +200,8 @@ function DiagnosticCompare({ ids }: { ids: string[] }) {
                   const best = o.price === cheapest(test.id) && centers.length > 1;
                   return (
                     <span className={best ? 'best' : undefined}>
-                      {formatMoney(o.price)} · {formatReportTime(o.reportHours)}
+                      {formatMoney(o.price)} <PriceBasisBadge basis={o.priceBasis} /> ·{' '}
+                      {formatReportTime(o.reportHours)}
                       {!o.available && ' (unavailable)'}
                     </span>
                   );

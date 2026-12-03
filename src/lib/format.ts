@@ -4,7 +4,7 @@ const bdt = new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT',
 
 export const formatMoney = (amount: number) => bdt.format(amount);
 
-export const formatAddress = (a: Address) => `${a.street}, ${a.area}, ${a.district}`;
+export const formatAddress = (a: Address) => [a.street, a.area, a.district].filter(Boolean).join(', ');
 
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', {
@@ -28,6 +28,7 @@ export const STATUS_LABEL: Record<ServiceStatus, string> = {
   available: 'Available',
   limited: 'Limited',
   unavailable: 'Unavailable',
+  unknown: 'Not reported',
 };
 
 export const WEEKDAY_LABEL = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;

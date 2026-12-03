@@ -112,14 +112,19 @@ export function BookAppointmentPage() {
             </AsyncView>
 
             <section className="confirm card">
-              <TextField label="Reason for visit (optional)" value={reason} onChange={setReason} placeholder="e.g. follow-up, chest pain" />
+              <TextField
+                label="Reason for visit (optional)"
+                value={reason}
+                onChange={setReason}
+                placeholder="e.g. follow-up, chest pain"
+              />
               <p>
                 Patient: <strong>{profile.name}</strong> · {profile.phone}
               </p>
               {selected && chamber && (
                 <p>
-                  {formatDay(selected.start)} at {formatTime(selected.start)} · {hospital(chamber.hospitalId)?.name} · Fee{' '}
-                  {formatMoney(chamber.fee)}
+                  {formatDay(selected.start)} at {formatTime(selected.start)} · {hospital(chamber.hospitalId)?.name} ·
+                  Fee {formatMoney(chamber.fee)}
                 </p>
               )}
               {error && <p className="error">{error}</p>}

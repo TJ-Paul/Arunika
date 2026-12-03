@@ -12,7 +12,15 @@ import { DoctorDetailPage } from '@/features/doctors/DoctorDetailPage';
 import { DoctorListPage } from '@/features/doctors/DoctorListPage';
 import { HospitalDetailPage } from '@/features/hospitals/HospitalDetailPage';
 import { HospitalListPage } from '@/features/hospitals/HospitalListPage';
+import { NearbyPage } from '@/features/map/NearbyPage';
+import { ChildPage } from '@/features/maternal/ChildPage';
+import { DangerSignsPage } from '@/features/maternal/DangerSignsPage';
+import { MaternalHomePage } from '@/features/maternal/MaternalHomePage';
+import { PregnancyPage } from '@/features/maternal/PregnancyPage';
+import { EmergencyPage } from '@/features/emergency/EmergencyPage';
+import { HealthCardPage } from '@/features/profile/HealthCardPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { LanguageProvider } from '@/i18n/LanguageContext';
 import { CompareProvider } from './CompareContext';
 import { LookupsProvider } from './LookupsContext';
 import { ProfileProvider } from './ProfileContext';
@@ -20,30 +28,39 @@ import { ProfileProvider } from './ProfileContext';
 /** App shell: global providers + route table. New modules add routes here. */
 export function App() {
   return (
-    <LookupsProvider>
-      <ProfileProvider>
-        <CompareProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<HomePage />} />
-                <Route path="hospitals" element={<HospitalListPage />} />
-                <Route path="hospitals/:id" element={<HospitalDetailPage />} />
-                <Route path="doctors" element={<DoctorListPage />} />
-                <Route path="doctors/:id" element={<DoctorDetailPage />} />
-                <Route path="diagnostics" element={<DiagnosticListPage />} />
-                <Route path="diagnostics/:id" element={<DiagnosticDetailPage />} />
-                <Route path="availability" element={<AvailabilityPage />} />
-                <Route path="compare" element={<ComparePage />} />
-                <Route path="book/:doctorId" element={<BookAppointmentPage />} />
-                <Route path="appointments" element={<MyAppointmentsPage />} />
-                <Route path="profile" element={<ProfilePage />} />
-                <Route path="*" element={<EmptyState message="Page not found." />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
-        </CompareProvider>
-      </ProfileProvider>
-    </LookupsProvider>
+    <LanguageProvider>
+      <LookupsProvider>
+        <ProfileProvider>
+          <CompareProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="hospitals" element={<HospitalListPage />} />
+                  <Route path="hospitals/:id" element={<HospitalDetailPage />} />
+                  <Route path="doctors" element={<DoctorListPage />} />
+                  <Route path="doctors/:id" element={<DoctorDetailPage />} />
+                  <Route path="diagnostics" element={<DiagnosticListPage />} />
+                  <Route path="diagnostics/:id" element={<DiagnosticDetailPage />} />
+                  <Route path="availability" element={<AvailabilityPage />} />
+                  <Route path="nearby" element={<NearbyPage />} />
+                  <Route path="mother" element={<MaternalHomePage />} />
+                  <Route path="mother/pregnancy" element={<PregnancyPage />} />
+                  <Route path="mother/danger-signs" element={<DangerSignsPage />} />
+                  <Route path="mother/child/:id" element={<ChildPage />} />
+                  <Route path="compare" element={<ComparePage />} />
+                  <Route path="book/:doctorId" element={<BookAppointmentPage />} />
+                  <Route path="appointments" element={<MyAppointmentsPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="health-card" element={<HealthCardPage />} />
+                  <Route path="emergency" element={<EmergencyPage />} />
+                  <Route path="*" element={<EmptyState message="Page not found." />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </CompareProvider>
+        </ProfileProvider>
+      </LookupsProvider>
+    </LanguageProvider>
   );
 }
