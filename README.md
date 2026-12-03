@@ -1,61 +1,65 @@
-# Arunika — Phase A prototype
+# Arunika
 
-National Healthcare Network: find, compare and book healthcare across Bangladesh.
-Runs fully on your machine — no server or database yet. **All data is fictional sample data.**
+Arunika is a national healthcare platform for Bangladesh. The long-term goal is to bring hospitals, doctors, diagnostic centres, pharmacies, patient health records and maternal and child care together in one place. This repository holds the first working prototype, which covers **Phase A: the National Healthcare Network**.
 
-## Run
+## What the prototype does
+
+A patient can browse a directory of hospitals, clinics and medical centres, and narrow it down by division, district, department, ownership or whether the place has an emergency unit. Each hospital page lists its facilities, the current status of every department and the doctors who practise there.
+
+The doctor directory shows each specialist's BMDC registration number, qualifications, experience and every chamber they sit at, along with the fee and weekly schedule for that chamber. The diagnostic directory lists labs and imaging centres with the tests they offer, their published prices and how long reports usually take.
+
+From a single local profile, a patient can book an appointment with any listed doctor at any of their chambers. Open time slots are calculated from the doctor's schedule for the next seven days, and the app stops the same slot from being booked twice. Bookings can be viewed and cancelled from the My Appointments page.
+
+The availability page answers the question "where can I get this?" Pick a specialty to see which hospitals run that department and which doctors have the earliest free slot, or pick a test to see which centres perform it and at what price. The compare page puts up to three hospitals, doctors or diagnostic centres side by side.
+
+Search filters are kept in the page URL, so a search such as `/doctors?district=Chattogram&specialty=nephrology` can be bookmarked or shared.
+
+All hospitals, doctors, centres and prices in this repository are **fictional sample data**. The prototype is not for real medical use.
+
+## Running it
+
+You need Node.js installed. From the project folder, install the dependencies once:
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests (scheduling + booking rules)
-npm run build      # type-check + production build
 ```
 
-## Phase A features
+Then start the app and open http://localhost:5173 in your browser:
 
-| Feature | Where |
-| --- | --- |
-| Verified Hospital Directory | `/hospitals` — filter by division, district, department, type, ownership, emergency |
-| Specialist Doctor Directory | `/doctors` — BMDC no., degrees, experience, chambers, fees, weekly schedule |
-| Diagnostic Centre Directory | `/diagnostics` — tests, published prices, report time |
-| Unified Appointment System | `/book/:doctorId`, `/appointments` — one profile, any doctor/chamber; double-booking prevented |
-| Service Availability | `/availability` — department status, doctors' next free slot, which labs do a test |
-| Service Comparison | `/compare` — up to 3 hospitals / doctors / labs side by side |
-
-Filters live in the URL, so any search (e.g. `/doctors?district=Chattogram&specialty=nephrology`) can be bookmarked or shared.
-
-## Architecture
-
-```
-src/
-  domain/          Pure types + business rules (no React, no storage). e.g. slot generation
-  data/seed/       Sample hospitals, doctors, diagnostic centres
-  services/
-    repositories/
-      contracts.ts       Interfaces for every data source  ← the swap point
-      local/             Today's implementations (seed data + localStorage)
-    directoryService     Search/filter logic
-    appointmentService   Slots, booking, cancel
-    availabilityService  "Where can I get X?" queries
-    container.ts         Wires repositories → services (composition root)
-  app/             App shell, routes, global contexts (lookups, profile, compare)
-  components/      Shared UI building blocks (intentionally plain)
-  features/        One folder per feature: pages only, they call `services`
-  lib/             Small helpers (formatting, search, ids)
+```bash
+npm run dev
 ```
 
-Data flows one way: **page → service → repository**. Pages never touch storage directly.
+To run the unit tests:
 
-### Moving to a real backend later
+```bash
+npm test
+```
 
-1. Write `services/repositories/http/*` implementing the interfaces in `contracts.ts`.
-2. Switch them in `services/container.ts`.
+To type-check and make a production build:
 
-Services, pages and tests stay unchanged. Filtering in `directoryService` maps directly to API query params when it moves server-side.
+```bash
+npm run build
+```
 
-### Adding a future module (e.g. symptom → doctor suggestion, Health ID, Pharmacy)
+There is no server or database yet. The directory data is bundled with the app, and your profile and appointments are saved in your browser's local storage, so they stay on your device.
 
-- New types in `domain/`, a contract in `repositories/contracts.ts`, a service, a `features/<module>/` folder, and routes in `app/App.tsx`.
-- The symptom-based suggestion can reuse `directoryService.searchDoctors({ specialtyId, district, hospitalId })` and `availabilityService.bySpecialty` — it only needs to map symptoms → specialty.
-- `ProfileContext` is the single place to replace the local profile with NID-verified identity (Phase B).
+## How the code is organised
+
+The app is written in TypeScript with React and Vite. Everything lives under `src/`, and data always flows in one direction: a page calls a service, and the service calls a repository. Pages never read or write storage directly.
+
+`src/domain/` holds the core data types and pure business rules, such as how a doctor's weekly schedule becomes bookable time slots. Nothing in this folder knows about React or storage, which keeps it easy to test and easy to move to a server later.
+
+`src/data/seed/` contains the sample hospitals, doctors, specialties and diagnostic centres.
+
+`src/services/` contains the application logic. `directoryService` handles search and filtering, `appointmentService` handles slots, booking and cancellation, and `availabilityService` answers the availability questions. The `repositories/` folder inside it defines, in `contracts.ts`, the interfaces every data source must follow, and `repositories/local/` holds today's implementations based on the sample data and local storage. `container.ts` is where repositories are connected to services.
+
+`src/app/` sets up the routes and the shared state used across pages: reference data, the current patient profile and the compare selection. `src/components/` has small shared UI pieces, and `src/features/` has one folder per feature containing its pages. `src/lib/` has small helpers for formatting and searching.
+
+Styling is deliberately minimal for now. The visual design will come in a later phase.
+
+## What comes next
+
+When a backend is ready, the plan is to write new repository implementations that call the API, following the same interfaces in `contracts.ts`, and switch them in `container.ts`. The services, pages and tests should not need to change.
+
+New modules from the roadmap, such as symptom-based doctor suggestions, the NID-verified digital health identity, e-prescriptions, the pharmacy network, blood donation and maternal and child care, can each be added the same way: new types in `domain/`, a contract and a service in `services/`, a folder in `features/`, and routes in `src/app/App.tsx`. The symptom-based suggestion in particular can reuse the existing doctor search by specialty, hospital and district, so it only needs to map a patient's symptoms to the right specialty.
