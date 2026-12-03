@@ -1,0 +1,178 @@
+import type { Doctor, WeeklySlot } from '@/domain/types';
+
+/** Helper to keep the timetables below readable. */
+const slots = (days: WeeklySlot['day'][], start: string, end: string, slotMinutes = 15): WeeklySlot[] =>
+  days.map((day) => ({ day, start, end, slotMinutes }));
+
+const SAT_TO_THU = [6, 0, 1, 2, 3, 4] as const;
+
+/** SAMPLE DATA — fictional doctors and registration numbers. */
+export const doctors: Doctor[] = [
+  {
+    id: 'd-rahman',
+    name: 'Dr. Ayesha Rahman',
+    bmdcRegNo: 'A-10231',
+    degrees: ['MBBS', 'FCPS (Medicine)'],
+    specialtyId: 'medicine',
+    experienceYears: 14,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-dhaka-central', fee: 300, schedule: slots([...SAT_TO_THU], '09:00', '13:00') },
+      { hospitalId: 'h-gulshan-care', fee: 1200, schedule: slots([1, 3], '18:00', '21:00', 20) },
+    ],
+  },
+  {
+    id: 'd-hossain',
+    name: 'Dr. Kamal Hossain',
+    bmdcRegNo: 'A-08812',
+    degrees: ['MBBS', 'MD (Cardiology)'],
+    specialtyId: 'cardiology',
+    experienceYears: 22,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-gulshan-care', fee: 2000, schedule: slots([6, 0, 2], '17:00', '21:00', 20) },
+      { hospitalId: 'h-dhaka-central', fee: 500, schedule: slots([1, 3], '10:00', '12:00', 20) },
+    ],
+  },
+  {
+    id: 'd-chowdhury',
+    name: 'Dr. Nusrat Chowdhury',
+    bmdcRegNo: 'A-15540',
+    degrees: ['MBBS', 'FCPS (Obs & Gynae)'],
+    specialtyId: 'gynae',
+    experienceYears: 11,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-mirpur-mother', fee: 800, schedule: slots([...SAT_TO_THU], '10:00', '14:00') },
+      { hospitalId: 'h-dhaka-central', fee: 300, schedule: slots([2, 4], '15:00', '17:00') },
+    ],
+  },
+  {
+    id: 'd-akter',
+    name: 'Dr. Farhana Akter',
+    bmdcRegNo: 'A-17702',
+    degrees: ['MBBS', 'DCH', 'MD (Paediatrics)'],
+    specialtyId: 'paediatrics',
+    experienceYears: 9,
+    verified: true,
+    chambers: [{ hospitalId: 'h-mirpur-mother', fee: 700, schedule: slots([6, 1, 3], '16:00', '20:00') }],
+  },
+  {
+    id: 'd-islam',
+    name: 'Dr. Rafiqul Islam',
+    bmdcRegNo: 'A-06120',
+    degrees: ['MBBS', 'FCPS (Medicine)', 'MD (Nephrology)'],
+    specialtyId: 'nephrology',
+    experienceYears: 25,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-dhaka-central', fee: 500, schedule: slots([0, 2], '09:00', '12:00', 20) },
+      { hospitalId: 'h-ctg-port', fee: 1500, schedule: slots([4], '15:00', '20:00', 20) },
+    ],
+  },
+  {
+    id: 'd-sarkar',
+    name: 'Dr. Tanvir Sarkar',
+    bmdcRegNo: 'A-19985',
+    degrees: ['MBBS', 'MD (Nephrology)'],
+    specialtyId: 'nephrology',
+    experienceYears: 7,
+    verified: true,
+    chambers: [{ hospitalId: 'h-ctg-port', fee: 1000, schedule: slots([...SAT_TO_THU], '17:00', '20:00') }],
+  },
+  {
+    id: 'd-begum',
+    name: 'Dr. Shirin Begum',
+    bmdcRegNo: 'A-11406',
+    degrees: ['MBBS', 'FCPS (Neurology)'],
+    specialtyId: 'neurology',
+    experienceYears: 16,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-gulshan-care', fee: 1800, schedule: slots([1, 2, 4], '17:00', '20:00', 20) },
+      { hospitalId: 'h-rajshahi-north', fee: 1000, schedule: slots([5], '10:00', '16:00', 20) },
+    ],
+  },
+  {
+    id: 'd-uddin',
+    name: 'Dr. Mainul Uddin',
+    bmdcRegNo: 'A-13377',
+    degrees: ['MBBS', 'MS (Orthopaedics)'],
+    specialtyId: 'orthopaedics',
+    experienceYears: 13,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-gulshan-care', fee: 1500, schedule: slots([6, 0, 1], '18:00', '21:00') },
+      { hospitalId: 'h-ctg-district', fee: 300, schedule: slots([3, 4], '09:00', '12:00') },
+    ],
+  },
+  {
+    id: 'd-das',
+    name: 'Dr. Priya Das',
+    bmdcRegNo: 'A-20114',
+    degrees: ['MBBS', 'DDV'],
+    specialtyId: 'dermatology',
+    experienceYears: 6,
+    verified: true,
+    chambers: [{ hospitalId: 'h-sylhet-valley', fee: 700, schedule: slots([...SAT_TO_THU], '16:00', '19:00') }],
+  },
+  {
+    id: 'd-karim',
+    name: 'Dr. Abdul Karim',
+    bmdcRegNo: 'A-09031',
+    degrees: ['MBBS', 'FCPS (Medicine)', 'FACE'],
+    specialtyId: 'endocrinology',
+    experienceYears: 19,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-gulshan-care', fee: 1500, schedule: slots([0, 2, 4], '10:00', '13:00', 20) },
+      { hospitalId: 'h-sylhet-valley', fee: 1000, schedule: slots([5], '10:00', '14:00', 20) },
+    ],
+  },
+  {
+    id: 'd-mahmud',
+    name: 'Dr. Sabbir Mahmud',
+    bmdcRegNo: 'A-16650',
+    degrees: ['MBBS', 'MS (ENT)'],
+    specialtyId: 'ent',
+    experienceYears: 10,
+    verified: false,
+    chambers: [{ hospitalId: 'h-ctg-port', fee: 800, schedule: slots([6, 1, 3], '17:00', '20:00') }],
+  },
+  {
+    id: 'd-haque',
+    name: 'Dr. Lutfun Haque',
+    bmdcRegNo: 'A-18221',
+    degrees: ['MBBS', 'DGO'],
+    specialtyId: 'gynae',
+    experienceYears: 8,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-khulna-upazila', fee: 0, schedule: slots([...SAT_TO_THU], '09:00', '13:00', 10) },
+      { hospitalId: 'h-sylhet-valley', fee: 600, schedule: slots([5], '15:00', '18:00') },
+    ],
+  },
+  {
+    id: 'd-ahmed',
+    name: 'Dr. Imran Ahmed',
+    bmdcRegNo: 'A-14109',
+    degrees: ['MBBS', 'MD (Psychiatry)'],
+    specialtyId: 'psychiatry',
+    experienceYears: 12,
+    verified: true,
+    chambers: [{ hospitalId: 'h-rajshahi-north', fee: 1000, schedule: slots([6, 1, 3], '16:00', '20:00', 30) }],
+  },
+  {
+    id: 'd-roy',
+    name: 'Dr. Ananya Roy',
+    bmdcRegNo: 'A-12875',
+    degrees: ['MBBS', 'FCPS (Paediatrics)'],
+    specialtyId: 'paediatrics',
+    experienceYears: 15,
+    verified: true,
+    chambers: [
+      { hospitalId: 'h-dhaka-central', fee: 300, schedule: slots([...SAT_TO_THU], '09:00', '12:00') },
+      { hospitalId: 'h-ctg-district', fee: 300, schedule: slots([5], '09:00', '12:00') },
+    ],
+  },
+];
