@@ -2,19 +2,21 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useCompare } from '@/app/CompareContext';
 import { useProfile } from '@/app/ProfileContext';
+import { GlassButton, GlassPanel, GlassTabs } from '@/components/glass/Glass';
+import { Icon, type IconName } from '@/components/icons';
 import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 /** Full navigation: shown as a row on laptops and inside the "More" sheet on phones. */
 const NAV: { to: string; label: MessageKey }[] = [
   { to: '/mother', label: 'nav.mother' },
-  { to: '/nearby', label: 'nav.nearby' },
+  { to: '/nearby', label: 'nav.tabNearby' },
   { to: '/hospitals', label: 'nav.hospitals' },
   { to: '/doctors', label: 'nav.doctors' },
-  { to: '/diagnostics', label: 'nav.diagnostics' },
-  { to: '/availability', label: 'nav.availability' },
+  { to: '/diagnostics', label: 'home.diagnostics.title' },
+  { to: '/availability', label: 'home.availability.title' },
   { to: '/compare', label: 'nav.compare' },
-  { to: '/appointments', label: 'nav.appointments' },
+  { to: '/appointments', label: 'nav.tabBookings' },
 ];
 
 /** Extra links only listed in the phone "More" sheet. */
@@ -23,12 +25,12 @@ const MORE_EXTRA: { to: string; label: MessageKey }[] = [
   { to: '/profile', label: 'nav.profile' },
 ];
 
-/** Phone bottom tab bar: the few destinations a mother needs most. */
-const TABS: { to: string; label: MessageKey; icon: string; end?: boolean }[] = [
-  { to: '/', label: 'nav.home', icon: '⌂', end: true },
-  { to: '/mother', label: 'nav.mother', icon: '♡' },
-  { to: '/nearby', label: 'nav.tabNearby', icon: '⌖' },
-  { to: '/appointments', label: 'nav.tabBookings', icon: '▦' },
+/** Phone bottom tab bar: the destinations people use most. */
+const TABS: { to: string; label: MessageKey; icon: IconName; end?: boolean }[] = [
+  { to: '/', label: 'nav.home', icon: 'home', end: true },
+  { to: '/nearby', label: 'nav.tabNearby', icon: 'pin' },
+  { to: '/mother', label: 'nav.mother', icon: 'mother' },
+  { to: '/appointments', label: 'nav.tabBookings', icon: 'calendar' },
 ];
 
 export function Layout() {
@@ -64,27 +66,41 @@ export function Layout() {
       </NavLink>
     ));
 
+  const bulbLabel = t(details ? 'nav.detailsOn' : 'nav.detailsOff');
+
   return (
     <div className={`app ${details ? 'details-on' : ''}`}>
+      {/* Soft colour field behind everything, so the glass has something to bend. */}
+      <div className="ambient" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+
       <header className="topbar">
         <div className="topbar-inner">
           <NavLink to="/" className="brand" aria-label="Arunika home">
             <span className="brand-mark" aria-hidden="true" />
             <span>Arunika</span>
           </NavLink>
+
+          {/* Laptop/tablet: glass pill nav with a sliding lens */}
+          <GlassTabs className="mainnav hide-phone" label="Main" routeKey={location.pathname}>
+            {navLinks(NAV)}
+          </GlassTabs>
+
           <div className="topbar-actions">
-            <button
-              type="button"
+            <GlassButton
               className={`bulb ${details ? 'on' : ''}`}
               aria-pressed={details}
-              aria-label={t(details ? 'nav.detailsOn' : 'nav.detailsOff')}
-              title={t(details ? 'nav.detailsOn' : 'nav.detailsOff')}
+              aria-label={bulbLabel}
+              title={bulbLabel}
               onClick={() => setDetails((d) => !d)}
             >
               <svg
                 viewBox="0 0 24 24"
-                width="22"
-                height="22"
+                width="20"
+                height="20"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
@@ -94,14 +110,10 @@ export function Layout() {
               >
                 <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
               </svg>
-            </button>
-            <button
-              type="button"
-              className="ghost lang-toggle"
-              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-            >
+            </GlassButton>
+            <GlassButton className="lang-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
               {t('nav.language')}
-            </button>
+            </GlassButton>
             <NavLink to="/profile" className="profile-link hide-phone">
               {profile ? profile.name : t('nav.setupProfile')}
             </NavLink>
@@ -111,9 +123,6 @@ export function Layout() {
             </NavLink>
           </div>
         </div>
-        <nav className="mainnav hide-phone" aria-label="Main">
-          <div className="mainnav-inner">{navLinks(NAV)}</div>
-        </nav>
       </header>
 
       <main className="content">
@@ -121,12 +130,17 @@ export function Layout() {
       </main>
       <footer className="footer detail">{t('footer.disclaimer')}</footer>
 
-      {/* Phone-only bottom tab bar + "More" sheet */}
-      <nav className="tabbar" aria-label="Main">
+      {/* Phone: floating glass tab bar with a sliding lens + "More" sheet */}
+      <GlassTabs className="tabbar" label="Main" routeKey={`${location.pathname}|${menuOpen}`}>
         {TABS.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end={tab.end}>
-            <span className="tab-icon" aria-hidden="true">
-              {tab.icon}
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) => (isActive && !menuOpen ? 'active' : '')}
+          >
+            <span className="tab-icon">
+              <Icon name={tab.icon} size={22} />
             </span>
             <span className="tab-label">{t(tab.label)}</span>
           </NavLink>
@@ -138,21 +152,21 @@ export function Layout() {
           aria-controls="more-sheet"
           onClick={() => setMenuOpen((o) => !o)}
         >
-          <span className="tab-icon" aria-hidden="true">
-            ≡
+          <span className="tab-icon">
+            <Icon name="menu" size={22} />
           </span>
           <span className="tab-label">{t('nav.more')}</span>
         </button>
-      </nav>
+      </GlassTabs>
       {menuOpen && (
         <>
           <div className="sheet-backdrop" onClick={() => setMenuOpen(false)} />
-          <nav id="more-sheet" className="sheet" aria-label={t('nav.more')}>
+          <GlassPanel id="more-sheet" className="sheet" role="navigation" aria-label={t('nav.more')}>
             {navLinks([...NAV, ...MORE_EXTRA])}
             <button type="button" className="secondary" onClick={() => setMenuOpen(false)}>
               {t('nav.close')}
             </button>
-          </nav>
+          </GlassPanel>
         </>
       )}
     </div>

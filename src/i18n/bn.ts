@@ -17,8 +17,8 @@ export const bn: Record<MessageKey, string> = {
   'nav.setupProfile': 'প্রোফাইল তৈরি করুন',
   'nav.language': 'English',
 
-  'home.title': 'মা ও শিশুর স্বাস্থ্যসঙ্গী',
-  'home.subtitle': 'সারা বাংলাদেশে স্বাস্থ্যসেবা খুঁজুন, তুলনা করুন ও বুক করুন',
+  'home.title': 'সারা দেশের স্বাস্থ্যসেবা, এক জায়গায়',
+  'home.subtitle': 'হাসপাতাল, ডাক্তার ও ল্যাব খুঁজুন, তুলনা করুন, বুক করুন — মা ও শিশুর যত্নসহ।',
   'home.mother.title': 'মা ও শিশু',
   'home.mother.text': 'সপ্তাহভিত্তিক গর্ভাবস্থা, চেকআপ, বিপদ চিহ্ন, শিশুর টিকা ও বৃদ্ধি।',
   'home.nearby.title': 'কাছাকাছি খুঁজুন',
@@ -71,6 +71,14 @@ export const bn: Record<MessageKey, string> = {
   'home.trustReal': 'আসল সরকারি তালিকা',
   'home.trustOffline': 'যেকোনো ফোনে চলে',
   'home.trustFree': 'বিনামূল্যে',
+
+  'home.coverage': '৬৪ জেলা · ৮ বিভাগ',
+  'home.searchLabel': 'হাসপাতাল খুঁজুন',
+  'home.searchPlaceholder': 'হাসপাতালের নাম বা এলাকা',
+  'home.searchCta': 'খুঁজুন',
+  'home.services': 'সব সেবা',
+  'home.lensHint': 'ম্যাপের উপর কাচের লেন্সটি টেনে দেখুন',
+  'home.quick': 'দ্রুত খুঁজুন',
 
   'footer.disclaimer': 'প্রোটোটাইপ · চিকিৎসার কাজে ব্যবহারের জন্য নয় · কোন তথ্য আসল তা লেবেলে দেখুন',
 };

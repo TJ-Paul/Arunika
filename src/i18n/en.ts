@@ -12,8 +12,8 @@ export const en = {
   'nav.setupProfile': 'Set up profile',
   'nav.language': 'বাংলা',
 
-  'home.title': 'Care for mother and baby',
-  'home.subtitle': 'Find, compare and book healthcare across Bangladesh',
+  'home.title': 'Healthcare across Bangladesh, in one place',
+  'home.subtitle': 'Find, compare and book hospitals, doctors and labs — with care for mothers and babies built in.',
   'home.mother.title': 'Mother & Baby',
   'home.mother.text': 'Pregnancy week by week, checkups, danger signs, baby vaccines and growth.',
   'home.nearby.title': 'Find Nearby',
@@ -66,6 +66,14 @@ export const en = {
   'home.trustReal': 'Real public listings',
   'home.trustOffline': 'Works on any phone',
   'home.trustFree': 'Free to use',
+
+  'home.coverage': '64 districts · 8 divisions',
+  'home.searchLabel': 'Search hospitals',
+  'home.searchPlaceholder': 'Hospital name or area',
+  'home.searchCta': 'Search',
+  'home.services': 'All services',
+  'home.lensHint': 'Drag the glass lens over the map',
+  'home.quick': 'Quick search',
 
   'footer.disclaimer': 'Prototype · not for medical use · see labels for which data is real',
 } as const;
