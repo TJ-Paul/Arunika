@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useCompare } from '@/app/CompareContext';
 import { useProfile } from '@/app/ProfileContext';
-import { GlassButton, GlassPanel, GlassTabs } from '@/components/glass/Glass';
+import { GlassButton, GlassTabs } from '@/components/glass/Glass';
 import { Icon, type IconName } from '@/components/icons';
 import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -161,12 +161,24 @@ export function Layout() {
       {menuOpen && (
         <>
           <div className="sheet-backdrop" onClick={() => setMenuOpen(false)} />
-          <GlassPanel id="more-sheet" className="sheet" role="navigation" aria-label={t('nav.more')}>
+          {/* Same liquid lens as the tab bar, gliding vertically between rows.
+              More blur/tint than the bar so page text behind doesn't show through. */}
+          <GlassTabs
+            id="more-sheet"
+            className="sheet"
+            label={t('nav.more')}
+            routeKey={location.pathname}
+            orientation="vertical"
+            glass={{ blur: 14, saturate: 1.5, strength: 26 }}
+          >
             {navLinks([...NAV, ...MORE_EXTRA])}
-            <button type="button" className="secondary" onClick={() => setMenuOpen(false)}>
-              {t('nav.close')}
-            </button>
-          </GlassPanel>
+            {/* Wrapped so the lens never treats "close" as a menu item. */}
+            <div className="sheet-close">
+              <button type="button" className="secondary" onClick={() => setMenuOpen(false)}>
+                {t('nav.close')}
+              </button>
+            </div>
+          </GlassTabs>
         </>
       )}
     </div>

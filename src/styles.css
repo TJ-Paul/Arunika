@@ -93,7 +93,6 @@
   font-size: var(--fs-md);
   line-height: var(--lh);
   color: var(--text);
-  background: var(--bg);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -102,9 +101,14 @@
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  /* Same tone as the bottom of the colour field, so the strip behind the phone's
+     browser bar / home indicator doesn't show as a flat pale band. */
+  background: #eef2f8;
+}
 body {
   margin: 0;
-  background: var(--bg);
   overflow-x: hidden;
 }
 a {
@@ -162,7 +166,9 @@ p {
 /* ---------- Ambient liquid background ---------- */
 .ambient {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh; /* cover the largest viewport (mobile browser bars collapsed) */
   z-index: -1;
   overflow: hidden;
   background: linear-gradient(180deg, #f2faf8 0%, var(--bg) 60%, #eef2f8 100%);
@@ -573,6 +579,8 @@ p {
   display: flex;
   flex-direction: column;
   max-height: 65vh;
+  /* Everything between the header and the tab bar (fits all rows on a normal phone). */
+  max-height: calc(100dvh - 60px - var(--tabbar-h) - var(--s-5) - var(--s-6) - env(safe-area-inset-bottom));
   overflow-y: auto;
   padding: var(--s-2) var(--s-3) var(--s-3);
   border-radius: var(--r-lg);
@@ -588,8 +596,32 @@ p {
   color: var(--ink);
 }
 .sheet a.active {
-  color: var(--primary);
-  background: var(--primary-soft);
+  color: var(--primary-deep); /* the gliding lens is the highlight */
+}
+/* Sheet = vertical glass tabs: full-width rows, a lens shaped like a row. */
+.sheet.glass-tabs {
+  align-items: stretch;
+  gap: 0;
+  border-radius: var(--r-lg);
+  touch-action: none; /* press-and-drag the lens up/down without moving the page */
+}
+.glass-tabs-vertical .glass-lens {
+  border-radius: var(--r-md);
+}
+/* Opaque enough that page text behind the sheet doesn't show through. */
+.sheet.glass,
+.sheet.glass[data-liquid='on'] {
+  background: rgba(255, 255, 255, 0.78);
+}
+.sheet-close {
+  display: flex;
+  flex-direction: column;
+}
+/* Very short screens: the sheet may need to scroll, so scrolling wins over dragging. */
+@media (max-height: 640px) {
+  .sheet.glass-tabs {
+    touch-action: pan-y;
+  }
 }
 .sheet button {
   margin-top: var(--s-2);
