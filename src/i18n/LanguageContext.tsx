@@ -18,9 +18,9 @@ const LanguageContext = createContext<LanguageState | null>(null);
 
 function initialLanguage(): Language {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'bn' ? 'bn' : 'en';
+    return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'bn';
   } catch {
-    return 'en';
+    return 'bn';
   }
 }
 
