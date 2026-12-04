@@ -96,6 +96,13 @@ export const personalEn = {
   'personal.appts.reason': 'Reason: {reason}',
   'personal.appts.cancel': 'Cancel appointment',
 
+  // Sample patients (prototype demo)
+  'personal.samples.title': 'Try a sample patient',
+  'personal.samples.text': 'Five ready-made patients with full records, so every feature has data. Tap one to switch.',
+  'personal.samples.current': 'Signed in',
+  'personal.samples.reset': 'Reset sample data',
+  'personal.samples.resetDone': 'Sample data reset to today’s dates.',
+
   // App shell
   'personal.notFound': 'Page not found.',
 } as const;
@@ -192,6 +199,13 @@ export const personalBn: Record<keyof typeof personalEn, string> = {
   'personal.appts.status.cancelled': 'বাতিল',
   'personal.appts.reason': 'কারণ: {reason}',
   'personal.appts.cancel': 'অ্যাপয়েন্টমেন্ট বাতিল করুন',
+
+  // Sample patients (prototype demo)
+  'personal.samples.title': 'নমুনা রোগী দিয়ে দেখুন',
+  'personal.samples.text': 'পূর্ণ রেকর্ডসহ পাঁচজন তৈরি রোগী, যাতে প্রতিটি ফিচারে তথ্য থাকে। যেকোনো একজনকে বেছে নিন।',
+  'personal.samples.current': 'এখন এই রোগী',
+  'personal.samples.reset': 'নমুনা তথ্য নতুন করে দিন',
+  'personal.samples.resetDone': 'নমুনা তথ্য আজকের তারিখে নতুন করে দেওয়া হয়েছে।',
 
   // App shell
   'personal.notFound': 'পৃষ্ঠাটি পাওয়া যায়নি।',

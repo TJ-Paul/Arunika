@@ -2219,3 +2219,37 @@ progress {
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-sm);
 }
+
+/* Profile page: sample-patient switcher (prototype demo) */
+.sample-patients {
+  margin-bottom: var(--s-4);
+}
+.sample-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+}
+.sample-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-4);
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-weight: 400;
+}
+.sample-item:hover {
+  background: var(--primary-soft);
+}
+.sample-item.current {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.sample-item span {
+  font-size: var(--fs-sm);
+}

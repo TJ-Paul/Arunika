@@ -5,6 +5,7 @@ import { PageHeader, SelectField, TextField } from '@/components/ui';
 import { BLOOD_GROUPS, type BloodGroup } from '@/domain/types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { newId } from '@/lib/id';
+import { services } from '@/services/container';
 
 const BD_PHONE = /^(\+?880|0)1[3-9]\d{8}$/;
 const cleanPhone = (p: string) => p.replace(/[\s-]/g, '');
@@ -58,6 +59,7 @@ export function ProfilePage() {
         subtitle={t('personal.profile.subtitle')}
         actions={profile && <Link to="/health-card">{t('personal.profile.viewCard')}</Link>}
       />
+      <SamplePatients />
       <form className="form card" onSubmit={submit}>
         <h3>{t('personal.profile.basic')}</h3>
         <TextField label={t('personal.profile.fullName')} value={name} onChange={setName} required />
@@ -106,5 +108,56 @@ export function ProfilePage() {
         <button type="submit">{t('common.save')}</button>
       </form>
     </>
+  );
+}
+
+/**
+ * Prototype demo: switch between the five pre-loaded sample patients (each has
+ * full records in every feature), or reset them to fresh dates.
+ */
+function SamplePatients() {
+  const { profile, saveProfile } = useProfile();
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState<string>();
+  const samples = services.samples.list();
+
+  return (
+    <section className="card sample-patients">
+      <h3>{t('personal.samples.title')}</h3>
+      <p className="muted detail">{t('personal.samples.text')}</p>
+      <div className="sample-list">
+        {samples.map(({ profile: p, summary }) => {
+          const current = profile?.id === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              className={`sample-item ${current ? 'current' : ''}`}
+              aria-current={current || undefined}
+              onClick={async () => {
+                await saveProfile(p);
+                navigate('/health'); // land on the dashboard with that patient's data
+              }}
+            >
+              <strong>{p.name}</strong>
+              <span className="muted">{summary[language]}</span>
+              {current && <span className="badge badge-ok">{t('personal.samples.current')}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className="link"
+        onClick={async () => {
+          await services.samples.reset();
+          setMessage(t('personal.samples.resetDone'));
+        }}
+      >
+        {t('personal.samples.reset')}
+      </button>
+      {message && <p className="success">{message}</p>}
+    </section>
   );
 }
