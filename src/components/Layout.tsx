@@ -41,7 +41,7 @@ const TABS: { to: string; label: MessageKey; icon: IconName; end?: boolean }[] =
 const MORE = [...NAV, ...MORE_EXTRA].filter((item) => !TABS.some((tab) => tab.to === item.to));
 
 export function Layout() {
-  const { profile } = useProfile();
+  const { profile, doctor } = useProfile();
   const { selection } = useCompare();
   const { t, language, setLanguage } = useLanguage();
   const location = useLocation();
@@ -50,7 +50,11 @@ export function Layout() {
   // (anything with className="detail"). Starts off on every visit.
   const [details, setDetails] = useState(false);
   // On a page that lives in the More sheet, the tab bar's lens sits on "More".
-  const inMore = MORE.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
+  // Signed-in doctors also get their portal in the More sheet (first).
+  const moreItems: { to: string; label: MessageKey }[] = doctor
+    ? [{ to: '/doctor', label: 'health.doc.portal' }, ...MORE]
+    : MORE;
+  const inMore = moreItems.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   const compareCount = selection.hospitals.length + selection.doctors.length + selection.diagnostics.length;
 
   // Close the phone menu whenever the route changes, and let Esc close it.
@@ -123,8 +127,8 @@ export function Layout() {
             <GlassButton className="lang-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
               {t('nav.language')}
             </GlassButton>
-            <NavLink to="/profile" className="profile-link hide-phone">
-              {profile ? profile.name : t('nav.setupProfile')}
+            <NavLink to={doctor ? '/doctor' : profile ? '/profile' : '/login'} className="profile-link hide-phone">
+              {doctor ? doctor.name : profile ? profile.name : t('personal.auth.signInLink')}
             </NavLink>
             {/* Emergency stays one tap away on every screen size. */}
             <NavLink to="/emergency" className="emergency-link">
@@ -180,7 +184,7 @@ export function Layout() {
             orientation="vertical"
             glass={{ blur: 14, saturate: 1.5, strength: 26 }}
           >
-            {navLinks(MORE)}
+            {navLinks(moreItems)}
             {/* Wrapped so the lens never treats "close" as a menu item. */}
             <div className="sheet-close">
               <button type="button" className="secondary" onClick={() => setMenuOpen(false)}>

@@ -50,6 +50,8 @@ const MESSAGES_BN: Record<string, string> = {
   'This code has expired or was cancelled. Ask the patient for a new one.':
     'কোডটির মেয়াদ শেষ বা বাতিল হয়েছে। রোগীর কাছে নতুন কোড চান।',
   'This code only allows viewing.': 'এই কোড দিয়ে শুধু দেখা যায়।',
+  // authService (demo sign-in)
+  'That mobile number and password don’t match.': 'মোবাইল নম্বর আর পাসওয়ার্ড মিলছে না।',
   'Something went wrong. Please try again.': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
 };
 

@@ -10,10 +10,13 @@ const KEY = 'profile';
  */
 export function createLocalProfileRepository(store: KeyValueStore): ProfileRepository {
   return {
-    getCurrent: async () => store.read<PatientProfile | undefined>(KEY, undefined),
+    getCurrent: async () => store.read<PatientProfile | null>(KEY, null) ?? undefined,
     async save(profile) {
       store.write(KEY, profile);
       return profile;
+    },
+    async clear() {
+      store.write(KEY, null);
     },
   };
 }

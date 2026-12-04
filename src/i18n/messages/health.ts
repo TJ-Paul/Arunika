@@ -66,8 +66,7 @@ export const healthEn = {
 
   // Records
   'health.rec.title': 'Medical records',
-  'health.rec.subtitle':
-    'Past visits, diagnoses and prescriptions. Doctors see this only when you give them a code.',
+  'health.rec.subtitle': 'Past visits, diagnoses and prescriptions. Doctors see this only when you give them a code.',
   'health.rec.allergies': 'Allergies',
   'health.rec.noAllergies': 'No allergies recorded.',
   'health.rec.substance': 'Allergic to',
@@ -293,6 +292,11 @@ export const healthEn = {
   'health.doc.addVisit': 'Add today’s visit',
   'health.doc.saved': 'Visit saved to the patient’s record.',
   'health.doc.logged': 'This opening is recorded and the patient can see it.',
+  'health.doc.portal': 'Doctor portal',
+  'health.doc.myPatients': 'My patients',
+  'health.doc.myPatientsText': 'Demo: these patients have shared their records with you. Tap one to open it.',
+  'health.doc.orCode': 'Or open a record with a code from the patient',
+  'health.doc.signInFirst': 'Sign in as a doctor to open patient records.',
 
   // Health card (shareable)
   'health.card.share': 'Share',
@@ -577,6 +581,11 @@ export const healthBn: Record<keyof typeof healthEn, string> = {
   'health.doc.addVisit': 'আজকের ভিজিট যোগ করুন',
   'health.doc.saved': 'ভিজিট রোগীর রেকর্ডে সংরক্ষিত হয়েছে।',
   'health.doc.logged': 'এই খোলা রেকর্ড করা হয়েছে এবং রোগী তা দেখতে পাবেন।',
+  'health.doc.portal': 'ডাক্তার পোর্টাল',
+  'health.doc.myPatients': 'আমার রোগী',
+  'health.doc.myPatientsText': 'ডেমো: এই রোগীরা তাঁদের রেকর্ড আপনার সঙ্গে শেয়ার করেছেন। খুলতে চাপ দিন।',
+  'health.doc.orCode': 'অথবা রোগীর দেওয়া কোড দিয়ে রেকর্ড খুলুন',
+  'health.doc.signInFirst': 'রোগীর রেকর্ড খুলতে ডাক্তার হিসেবে সাইন ইন করুন।',
 
   'health.card.share': 'শেয়ার করুন',
   'health.card.copied': 'কপি হয়েছে — যেকোনো জায়গায় পেস্ট করুন।',

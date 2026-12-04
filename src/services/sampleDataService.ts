@@ -31,11 +31,10 @@ export function createSampleDataService(deps: {
 
     isSample: (patientId: ID) => patientId.startsWith('pt_sample_'),
 
-    /** First run only: writes the sample records, and signs in as the first sample patient if no one is signed in. */
+    /** First run only: writes the sample records (people sign in with the demo accounts). */
     async seedIfNeeded() {
       if (deps.store.read<string | null>(SEEDED_KEY, null)) return;
       await writeAll();
-      if (!(await deps.profiles.getCurrent())) await deps.profiles.save(buildSamplePatients(today())[0].profile);
     },
 
     /** Rewrites every sample patient's record with fresh dates (the user's own profile is untouched). */

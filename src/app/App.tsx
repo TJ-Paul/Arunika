@@ -27,6 +27,7 @@ import { RecordsPage } from '@/features/health/RecordsPage';
 import { SharePage } from '@/features/health/SharePage';
 import { TipsPage } from '@/features/health/TipsPage';
 import { EmergencyPage } from '@/features/emergency/EmergencyPage';
+import { LoginPage } from '@/features/auth/LoginPage';
 import { HealthCardPage } from '@/features/profile/HealthCardPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LanguageProvider, useLanguage } from '@/i18n/LanguageContext';
@@ -60,6 +61,7 @@ export function App() {
                   <Route path="compare" element={<ComparePage />} />
                   <Route path="book/:doctorId" element={<BookAppointmentPage />} />
                   <Route path="appointments" element={<MyAppointmentsPage />} />
+                  <Route path="login" element={<LoginPage />} />
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="health-card" element={<HealthCardPage />} />
                   <Route path="emergency" element={<EmergencyPage />} />

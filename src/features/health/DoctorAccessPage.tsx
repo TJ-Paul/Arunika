@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
 import { EmptyState, PageHeader } from '@/components/ui';
 import { minutesLeft } from '@/domain/health/access';
 import { checkMedicine } from '@/domain/health/allergyCheck';
 import { isActiveOn } from '@/domain/health/meds';
 import type { AccessGrant, HealthRecord } from '@/domain/health/types';
+import type { PatientProfile } from '@/domain/types';
 import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { localizeMessage } from '@/i18n/serviceMessages';
@@ -14,6 +16,7 @@ import { HealthValidationError } from '@/services/healthService';
 import { AllergyWarnings, byDateDesc, Section, VisitCard, VisitForm } from './components';
 
 interface Session {
+  patient: PatientProfile;
   record: HealthRecord;
   grant: AccessGrant;
   doctorName: string;
@@ -26,9 +29,10 @@ interface Session {
  * checks. Nothing opens without a live code.
  */
 export function DoctorAccessPage() {
-  const { t } = useLanguage();
-  const { profile } = useProfile();
-  const [doctorName, setDoctorName] = useState('');
+  const { t, language } = useLanguage();
+  const { profile: signedInPatient, doctor } = useProfile();
+  const doctorName = doctor?.name ?? '';
+  const samples = services.samples.list();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
@@ -39,30 +43,86 @@ export function DoctorAccessPage() {
   const message = (e: unknown) =>
     localizeMessage(e instanceof HealthValidationError ? e.message : 'Something went wrong. Please try again.');
 
-  const open = async (e: FormEvent) => {
-    e.preventDefault();
+  /** The patient a phone number belongs to (demo: sample patients, or whoever is signed in on this phone). */
+  const patientByPhone = (p: string) => {
+    const digits = p.replace(/\D/g, '').slice(-10);
+    return [...samples.map((x) => x.profile), ...(signedInPatient ? [signedInPatient] : [])].find(
+      (x) => x.phone.replace(/\D/g, '').slice(-10) === digits,
+    );
+  };
+
+  const openWith = async (patient: PatientProfile | undefined, accessCode: string, phoneInput: string) => {
     setError(undefined);
+    setSaved(false);
     try {
-      const { record, grant } = await services.health.openAsDoctor(profile, { phone, code, doctorName });
-      setSession({ record, grant, doctorName: doctorName.trim() });
+      const { record, grant } = await services.health.openAsDoctor(patient, {
+        phone: phoneInput,
+        code: accessCode,
+        doctorName,
+      });
+      setSession({ patient: patient!, record, grant, doctorName });
       setCode('');
     } catch (err) {
       setError(message(err));
     }
   };
 
-  if (!session || !profile) {
+  const open = (e: FormEvent) => {
+    e.preventDefault();
+    return openWith(patientByPhone(phone), code, phone);
+  };
+
+  /** Demo shortcut: the patient has shared with this doctor, so issue a code on their behalf and open. */
+  const openSample = async (patient: PatientProfile) => {
+    const rec = await services.health.createAccessCode(patient.id, true);
+    await openWith(patient, rec.grants[0].code, patient.phone);
+  };
+
+  // Only signed-in doctors can open records (demo sign-in).
+  if (!doctor) {
     return (
       <>
-        <PageHeader title={t('health.doc.title')} subtitle={t('health.doc.subtitle')} />
+        <PageHeader title={t('health.doc.portal')} />
+        <section className="card narrow">
+          <p>{t('health.doc.signInFirst')}</p>
+          <p>
+            <Link to="/login" className="button">
+              {t('personal.auth.signIn')}
+            </Link>
+          </p>
+        </section>
+      </>
+    );
+  }
+
+  if (!session) {
+    return (
+      <>
+        <PageHeader title={t('health.doc.portal')} subtitle={`${doctor.name} · ${doctor.specialty[language]}`} />
+
+        <Section title={t('health.doc.myPatients')}>
+          <p className="muted detail">{t('health.doc.myPatientsText')}</p>
+          <div className="demo-list">
+            {samples.map(({ profile: p, summary }) => (
+              <button key={p.id} type="button" className="demo-item" onClick={() => openSample(p)}>
+                <strong>{p.name}</strong>
+                <span className="muted">{summary[language]}</span>
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <h2>{t('health.doc.orCode')}</h2>
         <form className="form card narrow" onSubmit={open}>
           <label className="field">
-            <span>{t('health.doc.yourName')}</span>
-            <input value={doctorName} onChange={(e) => setDoctorName(e.target.value)} required autoComplete="name" />
-          </label>
-          <label className="field">
             <span>{t('health.doc.phone')}</span>
-            <input type="tel" value={phone} placeholder="01XXXXXXXXX" onChange={(e) => setPhone(e.target.value)} required />
+            <input
+              type="tel"
+              value={phone}
+              placeholder="01XXXXXXXXX"
+              onChange={(e) => setPhone(e.target.value)}
+              required
+            />
           </label>
           <label className="field">
             <span>{t('health.doc.code')}</span>
@@ -84,7 +144,7 @@ export function DoctorAccessPage() {
     );
   }
 
-  const { record, grant } = session;
+  const { record, grant, patient: profile } = session;
   const now = new Date();
   const expired = minutesLeft(grant, now) === 0;
   const age = profile.dob ? Math.floor(daysBetween(profile.dob, today()) / 365.25) : undefined;
@@ -94,7 +154,9 @@ export function DoctorAccessPage() {
     <>
       <PageHeader
         title={profile.name}
-        subtitle={[age !== undefined && t('health.doc.age', { n: age }), profile.bloodGroup].filter(Boolean).join(' · ')}
+        subtitle={[age !== undefined && t('health.doc.age', { n: age }), profile.bloodGroup]
+          .filter(Boolean)
+          .join(' · ')}
         actions={
           <button type="button" className="secondary" onClick={() => setSession(undefined)}>
             {t('health.doc.close')}

@@ -172,7 +172,8 @@ export function createHealthService(repo: HealthRepository) {
       if (!f.item.trim()) fail('Please enter what you ate.');
       return update(patientId, (r) => ({ ...r, food: [...r.food, { ...f, item: f.item.trim(), id: newId('food') }] }));
     },
-    removeFood: (patientId: ID, id: ID) => update(patientId, (r) => ({ ...r, food: r.food.filter((f) => f.id !== id) })),
+    removeFood: (patientId: ID, id: ID) =>
+      update(patientId, (r) => ({ ...r, food: r.food.filter((f) => f.id !== id) })),
 
     addExercise(patientId: ID, e: Omit<ExerciseEntry, 'id'>) {
       if (!e.kind.trim()) fail('Please enter the activity.');
@@ -200,25 +201,38 @@ export function createHealthService(repo: HealthRepository) {
       update(patientId, (r) => ({ ...r, grants: [createGrant(new Date(), canAddVisit), ...r.grants].slice(0, 20) })),
 
     revokeAccessCode: (patientId: ID, code: string) =>
-      update(patientId, (r) => ({ ...r, grants: r.grants.map((g) => (g.code === code ? { ...g, revoked: true } : g)) })),
+      update(patientId, (r) => ({
+        ...r,
+        grants: r.grants.map((g) => (g.code === code ? { ...g, revoked: true } : g)),
+      })),
 
     /**
      * What a doctor gets after entering the patient's mobile number and code.
      * Fails the same way for a wrong number or a wrong code, so neither can be
      * guessed separately. Every successful opening is logged.
      */
-    async openAsDoctor(profile: PatientProfile | undefined, input: { phone: string; code: string; doctorName: string }) {
+    async openAsDoctor(
+      profile: PatientProfile | undefined,
+      input: { phone: string; code: string; doctorName: string },
+    ) {
       if (!input.doctorName.trim()) fail('Please enter your name.');
       const record = profile ? await repo.load(profile.id) : EMPTY_HEALTH_RECORD;
       const grant =
-        profile && samePhone(profile.phone, input.phone) ? findLiveGrant(record.grants, input.code, new Date()) : undefined;
+        profile && samePhone(profile.phone, input.phone)
+          ? findLiveGrant(record.grants, input.code, new Date())
+          : undefined;
       if (!profile || !grant) {
         return fail('That number and code don’t match an active code. Ask the patient for a new one.');
       }
       const next = await update(profile.id, (r) => ({
         ...r,
         accessLog: [
-          { at: new Date().toISOString(), code: grant.code, doctorName: input.doctorName.trim(), action: 'viewed' as const },
+          {
+            at: new Date().toISOString(),
+            code: grant.code,
+            doctorName: input.doctorName.trim(),
+            action: 'viewed' as const,
+          },
           ...r.accessLog,
         ].slice(0, 100),
       }));
@@ -226,7 +240,12 @@ export function createHealthService(repo: HealthRepository) {
     },
 
     /** A doctor with a live code that allows it adds a visit; the code is re-checked. */
-    async addVisitAsDoctor(patientId: ID, code: string, doctorName: string, v: Omit<MedicalVisit, 'id' | 'recordedBy'>) {
+    async addVisitAsDoctor(
+      patientId: ID,
+      code: string,
+      doctorName: string,
+      v: Omit<MedicalVisit, 'id' | 'recordedBy'>,
+    ) {
       const record = await repo.load(patientId);
       const grant = findLiveGrant(record.grants, code, new Date());
       if (!grant) fail('This code has expired or was cancelled. Ask the patient for a new one.');

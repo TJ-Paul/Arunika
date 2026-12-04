@@ -2220,16 +2220,25 @@ progress {
   border-radius: var(--r-sm);
 }
 
-/* Profile page: sample-patient switcher (prototype demo) */
-.sample-patients {
-  margin-bottom: var(--s-4);
+/* Sign-in page: demo accounts (prototype) */
+.demo-accounts {
+  margin-top: var(--s-4);
 }
-.sample-list {
+.demo-accounts h4 {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.demo-list {
   display: grid;
   gap: var(--s-2);
-  margin: var(--s-3) 0;
 }
-.sample-item {
+@media (min-width: 768px) {
+  .demo-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.demo-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2243,13 +2252,20 @@ progress {
   border-radius: var(--r-md);
   font-weight: 400;
 }
-.sample-item:hover {
+.demo-item:hover {
   background: var(--primary-soft);
 }
-.sample-item.current {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+.demo-item.doctor {
+  border-left: 4px solid var(--primary);
 }
-.sample-item span {
+.demo-item span {
   font-size: var(--fs-sm);
+}
+.demo-item code {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary-deep);
+}
+.demo-accounts > button.link {
+  margin-top: var(--s-4);
 }

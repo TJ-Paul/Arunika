@@ -96,10 +96,21 @@ export const personalEn = {
   'personal.appts.reason': 'Reason: {reason}',
   'personal.appts.cancel': 'Cancel appointment',
 
-  // Sample patients (prototype demo)
-  'personal.samples.title': 'Try a sample patient',
-  'personal.samples.text': 'Five ready-made patients with full records, so every feature has data. Tap one to switch.',
-  'personal.samples.current': 'Signed in',
+  // Demo sign-in
+  'personal.auth.title': 'Sign in',
+  'personal.auth.subtitle': 'Patients see their own records; doctors see their patients.',
+  'personal.auth.password': 'Password',
+  'personal.auth.signIn': 'Sign in',
+  'personal.auth.signOut': 'Sign out',
+  'personal.auth.signInLink': 'Sign in',
+  'personal.auth.demoTitle': 'Demo accounts',
+  'personal.auth.demoText': 'Prototype only — tap an account to fill in the form.',
+  'personal.auth.patients': 'Patients',
+  'personal.auth.doctors': 'Doctors',
+  'personal.auth.doctorTitle': 'Signed in as a doctor',
+  'personal.auth.openPortal': 'Open doctor portal',
+
+  // Sample data reset (prototype demo)
   'personal.samples.reset': 'Reset sample data',
   'personal.samples.resetDone': 'Sample data reset to today’s dates.',
 
@@ -200,10 +211,21 @@ export const personalBn: Record<keyof typeof personalEn, string> = {
   'personal.appts.reason': 'কারণ: {reason}',
   'personal.appts.cancel': 'অ্যাপয়েন্টমেন্ট বাতিল করুন',
 
-  // Sample patients (prototype demo)
-  'personal.samples.title': 'নমুনা রোগী দিয়ে দেখুন',
-  'personal.samples.text': 'পূর্ণ রেকর্ডসহ পাঁচজন তৈরি রোগী, যাতে প্রতিটি ফিচারে তথ্য থাকে। যেকোনো একজনকে বেছে নিন।',
-  'personal.samples.current': 'এখন এই রোগী',
+  // Demo sign-in
+  'personal.auth.title': 'সাইন ইন',
+  'personal.auth.subtitle': 'রোগী নিজের রেকর্ড দেখেন; ডাক্তার তাঁর রোগীদের দেখেন।',
+  'personal.auth.password': 'পাসওয়ার্ড',
+  'personal.auth.signIn': 'সাইন ইন করুন',
+  'personal.auth.signOut': 'সাইন আউট',
+  'personal.auth.signInLink': 'সাইন ইন',
+  'personal.auth.demoTitle': 'ডেমো অ্যাকাউন্ট',
+  'personal.auth.demoText': 'শুধু প্রোটোটাইপের জন্য — একটি অ্যাকাউন্টে চাপ দিলে ফর্ম পূরণ হয়ে যাবে।',
+  'personal.auth.patients': 'রোগী',
+  'personal.auth.doctors': 'ডাক্তার',
+  'personal.auth.doctorTitle': 'ডাক্তার হিসেবে সাইন ইন করা আছে',
+  'personal.auth.openPortal': 'ডাক্তার পোর্টাল খুলুন',
+
+  // Sample data reset (prototype demo)
   'personal.samples.reset': 'নমুনা তথ্য নতুন করে দিন',
   'personal.samples.resetDone': 'নমুনা তথ্য আজকের তারিখে নতুন করে দেওয়া হয়েছে।',
 

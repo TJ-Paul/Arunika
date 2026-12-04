@@ -50,6 +50,8 @@ export interface AppointmentRepository {
 export interface ProfileRepository {
   getCurrent(): Promise<PatientProfile | undefined>;
   save(profile: PatientProfile): Promise<PatientProfile>;
+  /** Signs the current profile out (the patient's records are kept). */
+  clear(): Promise<void>;
 }
 
 /** Mother & newborn records, one document per patient. */

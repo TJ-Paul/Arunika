@@ -5,6 +5,7 @@
  * below with HTTP-backed implementations of the same contracts.
  */
 import { createAppointmentService } from './appointmentService';
+import { createAuthService } from './authService';
 import { createAvailabilityService } from './availabilityService';
 import { createDirectoryService } from './directoryService';
 import { createHealthService } from './healthService';
@@ -36,6 +37,13 @@ const health = createHealthService(healthRepo);
 /** Prototype only: pre-loaded sample patients. */
 const samples = createSampleDataService({ store, profiles: profileRepo, health: healthRepo, maternal: maternalRepo });
 
+/** Prototype only: hard-coded demo sign-in (5 patients, 2 doctors). */
+const auth = createAuthService({
+  store,
+  profiles: profileRepo,
+  samplePatients: () => samples.list().map((s) => s.profile),
+});
+
 export const services = {
   directory,
   appointments,
@@ -45,6 +53,7 @@ export const services = {
   maternal,
   health,
   samples,
+  auth,
   profile: profileRepo,
 } as const;
 

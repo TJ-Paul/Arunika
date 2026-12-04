@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
 import { PageHeader, SelectField, TextField } from '@/components/ui';
-import { BLOOD_GROUPS, type BloodGroup } from '@/domain/types';
+import { BLOOD_GROUPS, type BloodGroup, type PatientProfile } from '@/domain/types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { newId } from '@/lib/id';
-import { services } from '@/services/container';
 
 const BD_PHONE = /^(\+?880|0)1[3-9]\d{8}$/;
 const cleanPhone = (p: string) => p.replace(/[\s-]/g, '');
@@ -15,7 +14,39 @@ const cleanPhone = (p: string) => p.replace(/[\s-]/g, '');
  * Phase B replaces this with NID-based verification and a Unique Health ID.
  */
 export function ProfilePage() {
-  const { profile, saveProfile } = useProfile();
+  const { profile, doctor, logout, ready } = useProfile();
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  // Doctors have no patient profile: point them to their portal.
+  if (doctor) {
+    return (
+      <>
+        <PageHeader title={doctor.name} subtitle={t('personal.auth.doctorTitle')} />
+        <section className="card">
+          <p className="row">
+            <Link to="/doctor" className="button">
+              {t('personal.auth.openPortal')}
+            </Link>
+            <button type="button" className="secondary" onClick={() => logout().then(() => navigate('/login'))}>
+              {t('personal.auth.signOut')}
+            </button>
+          </p>
+        </section>
+      </>
+    );
+  }
+  // Demo: profiles come from the demo accounts, so signed-out visitors sign in first.
+  if (!ready) return null;
+  if (!profile) return <Navigate to="/login" replace />;
+
+  // Keyed by patient so the form starts from the right person's details.
+  return <ProfileForm key={profile.id} profile={profile} />;
+}
+
+/** The signed-in patient's editable profile. */
+function ProfileForm({ profile }: { profile: PatientProfile }) {
+  const { saveProfile, logout } = useProfile();
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [name, setName] = useState(profile?.name ?? '');
@@ -57,9 +88,15 @@ export function ProfilePage() {
       <PageHeader
         title={profile ? t('personal.profile.title') : t('personal.profile.titleNew')}
         subtitle={t('personal.profile.subtitle')}
-        actions={profile && <Link to="/health-card">{t('personal.profile.viewCard')}</Link>}
+        actions={
+          <>
+            <Link to="/health-card">{t('personal.profile.viewCard')}</Link>
+            <button type="button" className="secondary" onClick={() => logout().then(() => navigate('/login'))}>
+              {t('personal.auth.signOut')}
+            </button>
+          </>
+        }
       />
-      <SamplePatients />
       <form className="form card" onSubmit={submit}>
         <h3>{t('personal.profile.basic')}</h3>
         <TextField label={t('personal.profile.fullName')} value={name} onChange={setName} required />
@@ -108,56 +145,5 @@ export function ProfilePage() {
         <button type="submit">{t('common.save')}</button>
       </form>
     </>
-  );
-}
-
-/**
- * Prototype demo: switch between the five pre-loaded sample patients (each has
- * full records in every feature), or reset them to fresh dates.
- */
-function SamplePatients() {
-  const { profile, saveProfile } = useProfile();
-  const { t, language } = useLanguage();
-  const navigate = useNavigate();
-  const [message, setMessage] = useState<string>();
-  const samples = services.samples.list();
-
-  return (
-    <section className="card sample-patients">
-      <h3>{t('personal.samples.title')}</h3>
-      <p className="muted detail">{t('personal.samples.text')}</p>
-      <div className="sample-list">
-        {samples.map(({ profile: p, summary }) => {
-          const current = profile?.id === p.id;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className={`sample-item ${current ? 'current' : ''}`}
-              aria-current={current || undefined}
-              onClick={async () => {
-                await saveProfile(p);
-                navigate('/health'); // land on the dashboard with that patient's data
-              }}
-            >
-              <strong>{p.name}</strong>
-              <span className="muted">{summary[language]}</span>
-              {current && <span className="badge badge-ok">{t('personal.samples.current')}</span>}
-            </button>
-          );
-        })}
-      </div>
-      <button
-        type="button"
-        className="link"
-        onClick={async () => {
-          await services.samples.reset();
-          setMessage(t('personal.samples.resetDone'));
-        }}
-      >
-        {t('personal.samples.reset')}
-      </button>
-      {message && <p className="success">{message}</p>}
-    </section>
   );
 }
