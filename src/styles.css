@@ -2348,3 +2348,91 @@ progress {
   font-size: var(--fs-xs);
   color: var(--muted);
 }
+
+/* ---------- Phone density ----------
+ * At 100% zoom, phone Chrome showed everything too large. On phone widths the
+ * whole type scale (all rem-based) shrinks a step, and spacing, chrome and
+ * icon tiles tighten to match. Form inputs stay at 16px so iPhones don't
+ * zoom in when a field is focused. Tap targets stay ≥ 40px.
+ */
+@media (max-width: 480px) {
+  :root {
+    font-size: 14px;
+    --s-4: 14px;
+    --s-5: 20px;
+    --s-6: 26px;
+    --s-7: 40px;
+    --tap: 40px;
+    --tabbar-h: 60px;
+    --r-lg: 20px;
+  }
+  .field input,
+  .field select,
+  .field textarea,
+  .hero-search input {
+    font-size: 16px;
+    min-height: 42px;
+  }
+  .topbar-inner {
+    min-height: 52px;
+  }
+  .brand {
+    font-size: 1.25rem;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+  button.bulb,
+  .lang-toggle,
+  .emergency-link {
+    min-height: 36px;
+  }
+  button.bulb {
+    width: 36px;
+  }
+  .hero h1 {
+    font-size: 1.75rem;
+  }
+  .page-header h1 {
+    font-size: 1.75rem;
+  }
+  .orb {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .orb .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .bento-tile {
+    min-height: 96px;
+    padding: var(--s-3) var(--s-4);
+  }
+  /* Full-width tiles are a single row (icon + name): no empty height. */
+  .bento .size-wide,
+  .bento .size-xl {
+    min-height: 68px;
+  }
+  .bento {
+    gap: 10px;
+  }
+  .card {
+    padding: var(--s-3) var(--s-4);
+  }
+  .tabbar .tab-icon .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .welcome-brand .brand-mark {
+    width: 52px;
+    height: 52px;
+  }
+  .welcome-brand h1 {
+    font-size: 2rem;
+  }
+  .welcome-actions > button:not(.link) {
+    min-height: 46px;
+  }
+}
