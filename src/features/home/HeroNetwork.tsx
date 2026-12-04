@@ -116,11 +116,6 @@ export function HeroNetwork() {
             <stop offset=".55" stopColor="#0f766e" />
             <stop offset="1" stopColor="#073b3a" />
           </linearGradient>
-          <radialGradient id="node-glow">
-            <stop offset="0" stopColor="#fff7d6" />
-            <stop offset=".4" stopColor="#f5a524" />
-            <stop offset="1" stopColor="#f5a524" stopOpacity="0" />
-          </radialGradient>
         </defs>
         {paths && (
           <>
@@ -139,13 +134,26 @@ export function HeroNetwork() {
         ))}
         {nodes
           .filter((n) => BEACONS.includes(n.name))
-          .map((n, i) => (
-            <g key={n.name} transform={`translate(${n.xy[0]} ${n.xy[1]})`}>
-              <circle className="beacon" r="16" fill="url(#node-glow)" style={{ animationDelay: `${i * 0.35}s` }} />
-              <circle r="5" fill="#f5a524" stroke="#fff" strokeWidth="2" />
-            </g>
+          .map((n) => (
+            <circle key={n.name} cx={n.xy[0]} cy={n.xy[1]} r="5" fill="#f5a524" stroke="#fff" strokeWidth="2" />
           ))}
       </svg>
+      {/* Pulsing rings as HTML layers (transform + opacity only), so the browser
+          animates them on the GPU instead of repainting the whole map SVG every
+          frame. Positions are % of the stage, matching the SVG's viewBox. */}
+      {nodes
+        .filter((n) => BEACONS.includes(n.name))
+        .map((n, i) => (
+          <span
+            key={n.name}
+            className="beacon-ring"
+            style={{
+              left: `${(n.xy[0] / W) * 100}%`,
+              top: `${(n.xy[1] / H) * 100}%`,
+              animationDelay: `${i * 0.35}s`,
+            }}
+          />
+        ))}
       {/* Liquid-glass lens: drag it around the map. */}
       <div
         className="hero-lens"

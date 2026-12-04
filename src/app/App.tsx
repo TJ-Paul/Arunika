@@ -17,6 +17,15 @@ import { ChildPage } from '@/features/maternal/ChildPage';
 import { DangerSignsPage } from '@/features/maternal/DangerSignsPage';
 import { MaternalHomePage } from '@/features/maternal/MaternalHomePage';
 import { PregnancyPage } from '@/features/maternal/PregnancyPage';
+import { CheckupsPage } from '@/features/health/CheckupsPage';
+import { DoctorAccessPage } from '@/features/health/DoctorAccessPage';
+import { HealthDashboardPage } from '@/features/health/HealthDashboardPage';
+import { LifestylePage } from '@/features/health/LifestylePage';
+import { MedsPage } from '@/features/health/MedsPage';
+import { MindPage } from '@/features/health/MindPage';
+import { RecordsPage } from '@/features/health/RecordsPage';
+import { SharePage } from '@/features/health/SharePage';
+import { TipsPage } from '@/features/health/TipsPage';
 import { EmergencyPage } from '@/features/emergency/EmergencyPage';
 import { HealthCardPage } from '@/features/profile/HealthCardPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
@@ -54,6 +63,15 @@ export function App() {
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="health-card" element={<HealthCardPage />} />
                   <Route path="emergency" element={<EmergencyPage />} />
+                  <Route path="health" element={<HealthDashboardPage />} />
+                  <Route path="health/records" element={<RecordsPage />} />
+                  <Route path="health/checkups" element={<CheckupsPage />} />
+                  <Route path="health/meds" element={<MedsPage />} />
+                  <Route path="health/lifestyle" element={<LifestylePage />} />
+                  <Route path="health/mind" element={<MindPage />} />
+                  <Route path="health/tips" element={<TipsPage />} />
+                  <Route path="health/share" element={<SharePage />} />
+                  <Route path="doctor" element={<DoctorAccessPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

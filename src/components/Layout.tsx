@@ -9,6 +9,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 
 /** Full navigation: shown as a row on laptops and inside the "More" sheet on phones. */
 const NAV: { to: string; label: MessageKey }[] = [
+  { to: '/health', label: 'health.nav' },
   { to: '/mother', label: 'nav.mother' },
   { to: '/nearby', label: 'nav.tabNearby' },
   { to: '/hospitals', label: 'nav.hospitals' },
@@ -19,7 +20,7 @@ const NAV: { to: string; label: MessageKey }[] = [
   { to: '/appointments', label: 'nav.tabBookings' },
 ];
 
-/** Extra links only listed in the phone "More" sheet. */
+/** Extra links only listed in the phone "More" sheet (laptops reach them from the header). */
 const MORE_EXTRA: { to: string; label: MessageKey }[] = [
   { to: '/health-card', label: 'nav.healthCard' },
   { to: '/profile', label: 'nav.profile' },
@@ -30,8 +31,14 @@ const TABS: { to: string; label: MessageKey; icon: IconName; end?: boolean }[] =
   { to: '/', label: 'nav.home', icon: 'home', end: true },
   { to: '/nearby', label: 'nav.tabNearby', icon: 'pin' },
   { to: '/mother', label: 'nav.mother', icon: 'mother' },
-  { to: '/appointments', label: 'nav.tabBookings', icon: 'calendar' },
+  { to: '/health', label: 'health.nav', icon: 'heart' },
 ];
+
+/**
+ * Phone "More" sheet: everything that is NOT already in the bottom tab bar
+ * (no duplicates such as Mother & Baby or Bookings twice).
+ */
+const MORE = [...NAV, ...MORE_EXTRA].filter((item) => !TABS.some((tab) => tab.to === item.to));
 
 export function Layout() {
   const { profile } = useProfile();
@@ -42,6 +49,8 @@ export function Layout() {
   // "Bulb" mode: off = short labels only; on = descriptions and instructions
   // (anything with className="detail"). Starts off on every visit.
   const [details, setDetails] = useState(false);
+  // On a page that lives in the More sheet, the tab bar's lens sits on "More".
+  const inMore = MORE.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
   const compareCount = selection.hospitals.length + selection.doctors.length + selection.diagnostics.length;
 
   // Close the phone menu whenever the route changes, and let Esc close it.
@@ -147,7 +156,7 @@ export function Layout() {
         ))}
         <button
           type="button"
-          className={menuOpen ? 'active' : ''}
+          className={menuOpen || inMore ? 'active' : ''}
           aria-expanded={menuOpen}
           aria-controls="more-sheet"
           onClick={() => setMenuOpen((o) => !o)}
@@ -171,7 +180,7 @@ export function Layout() {
             orientation="vertical"
             glass={{ blur: 14, saturate: 1.5, strength: 26 }}
           >
-            {navLinks([...NAV, ...MORE_EXTRA])}
+            {navLinks(MORE)}
             {/* Wrapped so the lens never treats "close" as a menu item. */}
             <div className="sheet-close">
               <button type="button" className="secondary" onClick={() => setMenuOpen(false)}>

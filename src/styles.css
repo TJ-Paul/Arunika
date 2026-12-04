@@ -165,55 +165,23 @@ p {
 
 /* ---------- Ambient liquid background ---------- */
 .ambient {
+  /* The soft colour field behind the glass. One static layer of pre-softened
+     radial gradients: no blur filter and no animation, so it never repaints and
+     never forces the glass above it to re-render (this was the main cause of
+     scroll jank on low-end phones). */
   position: fixed;
   inset: 0 0 auto;
   height: 100vh;
   height: 100lvh; /* cover the largest viewport (mobile browser bars collapsed) */
   z-index: -1;
-  overflow: hidden;
-  background: linear-gradient(180deg, #f2faf8 0%, var(--bg) 60%, #eef2f8 100%);
+  pointer-events: none;
+  background: radial-gradient(60vmax 60vmax at 5% 0%, rgba(94, 234, 212, 0.32), transparent 70%),
+    radial-gradient(50vmax 50vmax at 100% 30%, rgba(252, 213, 138, 0.3), transparent 70%),
+    radial-gradient(55vmax 55vmax at 40% 105%, rgba(249, 168, 184, 0.24), transparent 70%),
+    linear-gradient(180deg, #f2faf8 0%, var(--bg) 60%, #eef2f8 100%);
 }
 .ambient i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.4;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.ambient i:nth-child(1) {
-  width: 60vmax;
-  height: 60vmax;
-  left: -20vmax;
-  top: -25vmax;
-  background: radial-gradient(circle, #5eead4, transparent 65%);
-}
-.ambient i:nth-child(2) {
-  width: 50vmax;
-  height: 50vmax;
-  right: -18vmax;
-  top: 10vh;
-  background: radial-gradient(circle, #fcd58a, transparent 65%);
-  animation-duration: 32s;
-  animation-delay: -8s;
-}
-.ambient i:nth-child(3) {
-  width: 55vmax;
-  height: 55vmax;
-  left: 10vw;
-  bottom: -30vmax;
-  background: radial-gradient(circle, #f9a8b8, transparent 65%);
-  opacity: 0.4;
-  animation-duration: 38s;
-  animation-delay: -16s;
-}
-@keyframes drift {
-  50% {
-    transform: translate3d(6vw, 4vh, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-4vw, 8vh, 0) scale(0.95);
-  }
+  display: none; /* legacy blob elements, no longer drawn */
 }
 
 /* ---------- Liquid glass (controls only) ----------
@@ -235,6 +203,27 @@ p {
 .glass[data-liquid='on'] {
   background: var(--glass-tint-clear);
 }
+/*
+ * While the page (or a map, or the menu) is moving, refraction is swapped for a
+ * plain blur: an SVG filter inside backdrop-filter is re-rendered on every
+ * frame the content behind it changes, which stutters on cheaper phones.
+ * useLiquidGlass toggles html.lg-moving; refraction returns ~150ms after the
+ * movement stops (the edge bend just reappears — it's subtle at rest).
+ */
+html.lg-moving .glass[data-liquid='on'] {
+  -webkit-backdrop-filter: blur(10px) saturate(1.5) !important;
+  backdrop-filter: blur(10px) saturate(1.5) !important;
+}
+html.lg-moving .hero-lens[data-liquid='on'] {
+  -webkit-backdrop-filter: saturate(1.6) brightness(1.08) !important;
+  backdrop-filter: saturate(1.6) brightness(1.08) !important;
+}
+/* Low-end devices: lighter blur radius everywhere (blur cost grows with radius). */
+html.lg-lite .glass {
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+}
+
 /* Specular rim: bright top-left and bottom-right edges, like light on glass. */
 .glass::before {
   content: '';
@@ -828,9 +817,20 @@ p {
   height: 100%;
   overflow: visible;
 }
-.beacon {
-  transform-box: fill-box;
-  transform-origin: center;
+.beacon-ring {
+  position: absolute;
+  width: 8%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 247, 214, 0.95),
+    rgba(245, 165, 36, 0.75) 40%,
+    rgba(245, 165, 36, 0) 70%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
   animation: beacon 2.8s ease-out infinite;
 }
 @keyframes beacon {
@@ -1854,4 +1854,368 @@ button.bulb.on {
     margin: 0 auto;
     box-shadow: none;
   }
+}
+
+/* ---------- My Health ---------- */
+.h-section {
+  margin-block: var(--s-5);
+}
+.h-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-3);
+}
+.h-section-head h2 {
+  margin: 0;
+}
+.chip-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.chip-moderate {
+  background: var(--warn-soft);
+  border-color: transparent;
+}
+.chip-severe {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: transparent;
+}
+.inline-form {
+  display: grid;
+  gap: var(--s-3);
+  align-items: end;
+}
+@media (min-width: 640px) {
+  .inline-form {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+.rx {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s-3);
+  margin: var(--s-3) 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.rx legend {
+  font-weight: 600;
+  padding-inline: var(--s-1);
+}
+.rx-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  align-items: end;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px dashed var(--border);
+}
+@media (min-width: 768px) {
+  .rx-row {
+    grid-template-columns: 2fr 1fr 1fr 0.7fr auto;
+  }
+}
+.rx-list {
+  margin: var(--s-2) 0;
+  padding-left: var(--s-5);
+}
+.rx-list li + li {
+  margin-top: var(--s-1);
+}
+.alert ul {
+  margin: var(--s-2) 0;
+  padding-left: var(--s-5);
+}
+.allergy-banner {
+  display: block;
+  margin-bottom: var(--s-4);
+  font-weight: 600;
+  text-decoration: none;
+}
+.allergy-panel.has-allergies {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.allergy-panel h2 {
+  margin-top: 0;
+}
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.checkup-overdue {
+  border-left: 4px solid var(--bad);
+}
+.checkup-due-soon {
+  border-left: 4px solid var(--gold);
+}
+.field.compact {
+  margin: 0;
+}
+.dose-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.dose-list li {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.dose-list li .checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  margin: 0;
+}
+.dose-list li.taken {
+  background: var(--ok-soft);
+}
+.dose-list li.taken strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.dose-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--primary);
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--primary);
+}
+.share-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.access-code {
+  text-align: center;
+  margin-top: var(--s-4);
+  border: 2px solid var(--primary);
+}
+.code-digits {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  color: var(--primary-deep);
+}
+.past-codes {
+  font-size: var(--fs-sm);
+  padding-left: var(--s-5);
+}
+.access-log li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.narrow {
+  max-width: 480px;
+}
+.bmi-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.bmi-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+}
+.bmi-under,
+.bmi-over {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.bmi-healthy {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.bmi-obese {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+/* BMI scale 15–35: under | healthy (18.5–23) | over (23–27.5) | obese */
+.bmi-bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--r-pill);
+  margin: var(--s-3) 0;
+  background: linear-gradient(
+    90deg,
+    var(--gold) 0 17.5%,
+    var(--aqua) 17.5% 40%,
+    var(--gold) 40% 62.5%,
+    var(--coral) 62.5% 100%
+  );
+}
+.bmi-bar i {
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+}
+.plan h3 {
+  margin-bottom: var(--s-1);
+}
+.plan ul {
+  padding-left: var(--s-5);
+}
+.mini-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-2) 0;
+  font-size: var(--fs-sm);
+}
+.mini-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+.glasses {
+  display: flex;
+  gap: var(--s-1);
+  margin: var(--s-3) 0;
+}
+.glasses i {
+  flex: 1;
+  height: 28px;
+  border-radius: 4px 4px 8px 8px;
+  border: 2px solid var(--aqua);
+}
+.glasses i.full {
+  background: var(--aqua);
+}
+.mood-picker {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--s-2);
+  margin: var(--s-2) 0;
+}
+.mood-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--s-2) var(--s-1);
+  background: var(--surface-2);
+  color: var(--text);
+  border: 2px solid transparent;
+}
+.mood-picker button span {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.mood-picker button small {
+  font-size: var(--fs-xs);
+}
+.mood-picker button.picked {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.mood-week {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s-1);
+  text-align: center;
+}
+.mood-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s-2) 0;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 1.3rem;
+}
+.mood-week small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.tip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.tip p {
+  margin: 0;
+  flex: 1;
+}
+.dash-grid {
+  display: grid;
+  gap: var(--s-4);
+}
+.dash-grid h2 {
+  font-size: var(--fs-lg);
+  margin: 0;
+}
+.dash-grid .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+@media (min-width: 768px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dash-meds {
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1180px) {
+  .dash-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.hc-severe {
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 700;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
 }

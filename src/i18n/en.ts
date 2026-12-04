@@ -2,6 +2,7 @@ import { maternalEn } from './messages/maternal';
 import { nearbyEn } from './messages/nearby';
 import { directoryEn } from './messages/directory';
 import { personalEn } from './messages/personal';
+import { healthEn } from './messages/health';
 
 /** English UI text. The source of truth: every key here must exist in bn.ts. */
 export const en = {
@@ -129,6 +130,7 @@ export const en = {
   ...nearbyEn,
   ...directoryEn,
   ...personalEn,
+  ...healthEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

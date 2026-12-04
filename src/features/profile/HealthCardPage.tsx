@@ -1,35 +1,122 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
 import { EmptyState, PageHeader } from '@/components/ui';
+import { bmi, bmiCategory, latestMeasurements } from '@/domain/health/body';
+import { checkupStatus, sortByDue } from '@/domain/health/checkups';
+import { isActiveOn } from '@/domain/health/meds';
 import { gestationalAge } from '@/domain/maternal/pregnancy';
 import { useAsync } from '@/hooks/useAsync';
 import { localDigits } from '@/i18n/digits';
+import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { daysBetween, formatDate, today } from '@/lib/dates';
 import { services } from '@/services/container';
 
 /**
- * A one-page summary to show any doctor or keep in a wallet: blood group,
- * allergies, conditions, medicines, emergency contact and (if tracked) pregnancy.
- * Printed with the browser's Print → "Save as PDF" works too.
+ * One card with everything a doctor needs first: blood group, allergies
+ * (severe ones highlighted), conditions, current medicines, latest
+ * measurements, last visit, next check-up, pregnancy and emergency contact.
+ * Shareable in one tap (phone share sheet, or copy as text) and printable.
+ * Uses the structured health record, falling back to the profile's free text.
  */
 export function HealthCardPage() {
   const { profile } = useProfile();
   const { t, language } = useLanguage();
-  const maternal = useAsync(async () => (profile ? services.maternal.load(profile.id) : undefined), [profile?.id]);
+  const [copied, setCopied] = useState(false);
+  const data = useAsync(
+    async () =>
+      profile
+        ? Promise.all([services.maternal.load(profile.id), services.health.load(profile.id)])
+        : undefined,
+    [profile?.id],
+  );
 
   if (!profile) {
     return <EmptyState message={t('personal.card.needProfile')} />;
   }
 
-  const pregnancy = maternal.data && services.maternal.activePregnancy(maternal.data);
+  const [maternal, health] = data.data ?? [];
+  const pregnancy = maternal && services.maternal.activePregnancy(maternal);
   const age = profile.dob ? Math.floor(daysBetween(profile.dob, today()) / 365.25) : undefined;
-  const row = (label: string, value?: string) => (
-    <div className="hc-row">
-      <span>{label}</span>
-      <strong>{value || '—'}</strong>
-    </div>
-  );
+  const day = today();
+
+  const allergies = health?.allergies.length
+    ? health.allergies.map((a) => `${a.substance} (${t(`health.sev.${a.severity}` as MessageKey)})`).join(', ')
+    : profile.allergies;
+  const severe = health?.allergies.filter((a) => a.severity === 'severe') ?? [];
+  const conditions = health?.conditions.length ? health.conditions.map((c) => c.name).join(', ') : profile.conditions;
+  const activeMeds = health?.medications.filter((m) => isActiveOn(m, day)) ?? [];
+  const medicines = activeMeds.length
+    ? activeMeds.map((m) => [m.name, m.dose, m.times.join('/')].filter(Boolean).join(' ')).join(', ')
+    : profile.medications;
+  const latest = health ? latestMeasurements(health.measurements) : {};
+  const body = [
+    latest.weightKg && `${latest.weightKg} kg`,
+    latest.weightKg &&
+      latest.heightCm &&
+      `BMI ${bmi(latest.weightKg, latest.heightCm)} (${t(`health.bmi.${bmiCategory(bmi(latest.weightKg, latest.heightCm))}` as MessageKey)})`,
+    latest.bpSystolic && `BP ${latest.bpSystolic}/${latest.bpDiastolic}`,
+    latest.sugar && `${t('health.life.sugar')} ${latest.sugar}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const lastVisit = health && [...health.visits].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const nextCheckup = health && sortByDue(health.checkups)[0];
+  const pregnancyText =
+    pregnancy &&
+    t('personal.card.pregnancyValue', {
+      week: gestationalAge(pregnancy.edd, today()).weeks,
+      date: formatDate(pregnancy.edd),
+    }) + (pregnancy.riskNotes ? ` · ${pregnancy.riskNotes}` : '');
+  const contact = profile.emergencyContact && `${profile.emergencyContact.name} · ${profile.emergencyContact.phone}`;
+
+  const rows: [string, string | undefined][] = [
+    [t('personal.profile.allergies'), allergies],
+    [t('personal.card.conditions'), conditions],
+    [t('personal.profile.medicines'), medicines],
+    [t('health.card.latest'), body || undefined],
+    [
+      t('health.card.lastVisit'),
+      lastVisit &&
+        [formatDate(lastVisit.date), lastVisit.doctorName, lastVisit.diagnosis ?? lastVisit.reason].join(' · '),
+    ],
+    [
+      t('health.card.checkups'),
+      nextCheckup && `${nextCheckup.title} · ${formatDate(checkupStatus(nextCheckup, day).due)}`,
+    ],
+    ...(pregnancyText ? ([[t('personal.card.pregnancy'), pregnancyText]] as [string, string][]) : []),
+    [t('personal.profile.emergencyContact'), contact],
+  ];
+
+  /** Plain-text version for the share sheet / clipboard. */
+  const asText = () =>
+    [
+      t('health.card.shareTitle', { name: profile.name }),
+      [profile.phone, age !== undefined && t('personal.card.age', { n: age })].filter(Boolean).join(' · '),
+      `${t('personal.profile.bloodGroup')}: ${profile.bloodGroup ?? t('personal.card.unknown')}`,
+      ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+      `— Arunika · ${formatDate(day)}`,
+    ].join('\n');
+
+  const share = async () => {
+    const text = asText();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: t('health.card.shareTitle', { name: profile.name }), text });
+        return;
+      }
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return; // user closed the sheet
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      window.print();
+    }
+  };
 
   return (
     <>
@@ -38,13 +125,26 @@ export function HealthCardPage() {
         subtitle={t('personal.card.subtitle')}
         actions={
           <>
-            <Link to="/profile">{t('personal.card.edit')}</Link>
-            <button type="button" aria-label={t('personal.card.printAria')} onClick={() => window.print()}>
+            <Link to="/health/records">{t('personal.card.edit')}</Link>
+            <button type="button" onClick={share}>
+              ↗ {t('health.card.share')}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              aria-label={t('personal.card.printAria')}
+              onClick={() => window.print()}
+            >
               {t('personal.card.print')}
             </button>
           </>
         }
       />
+      {copied && (
+        <p className="success" role="status">
+          {t('health.card.copied')}
+        </p>
+      )}
       <article className="health-card">
         <header>
           <span className="brand">{t('personal.card.brand')}</span>
@@ -60,22 +160,17 @@ export function HealthCardPage() {
           <span>{t('personal.profile.bloodGroup')}</span>
           <strong>{profile.bloodGroup ?? t('personal.card.unknown')}</strong>
         </div>
-        {row(t('personal.profile.allergies'), profile.allergies)}
-        {row(t('personal.card.conditions'), profile.conditions)}
-        {row(t('personal.profile.medicines'), profile.medications)}
-        {pregnancy &&
-          row(
-            t('personal.card.pregnancy'),
-            // Risk notes are the user's own words, so they are appended as-is.
-            t('personal.card.pregnancyValue', {
-              week: gestationalAge(pregnancy.edd, today()).weeks,
-              date: formatDate(pregnancy.edd),
-            }) + (pregnancy.riskNotes ? ` · ${pregnancy.riskNotes}` : ''),
-          )}
-        {row(
-          t('personal.profile.emergencyContact'),
-          profile.emergencyContact && `${profile.emergencyContact.name} · ${profile.emergencyContact.phone}`,
+        {severe.length > 0 && (
+          <p className="hc-severe">
+            ⚠ {t('health.card.severeAllergy')}: {severe.map((a) => a.substance).join(', ')}
+          </p>
         )}
+        {rows.map(([label, value]) => (
+          <div className="hc-row" key={label}>
+            <span>{label}</span>
+            <strong>{value || '—'}</strong>
+          </div>
+        ))}
         <footer className="muted">
           {t('personal.card.footer', {
             date: formatDate(today()),

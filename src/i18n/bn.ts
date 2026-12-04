@@ -3,6 +3,7 @@ import { maternalBn } from './messages/maternal';
 import { nearbyBn } from './messages/nearby';
 import { directoryBn } from './messages/directory';
 import { personalBn } from './messages/personal';
+import { healthBn } from './messages/health';
 
 /**
  * Bangla UI text. Typed as Record<MessageKey, string>, so a missing
@@ -133,4 +134,5 @@ export const bn: Record<MessageKey, string> = {
   ...nearbyBn,
   ...directoryBn,
   ...personalBn,
+  ...healthBn,
 };

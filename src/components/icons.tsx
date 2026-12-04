@@ -16,7 +16,8 @@ export type IconName =
   | 'calendar'
   | 'card'
   | 'home'
-  | 'menu';
+  | 'menu'
+  | 'heart';
 
 const PATHS: Record<IconName, ReactNode> = {
   mother: (
@@ -90,6 +91,12 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  heart: (
+    <>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      <path d="M8 12h2l1-2 2 4 1-2h2" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

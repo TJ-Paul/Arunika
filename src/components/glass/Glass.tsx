@@ -17,7 +17,7 @@ import {
   type RefObject,
 } from 'react';
 import {
-  displacementMap,
+  cachedDisplacementMap,
   filterHost,
   supportsLiquidGlass,
   useLiquidGlass,
@@ -211,7 +211,13 @@ export function GlassTabs({
     const start = vertical ? e.clientY : e.clientX;
     let moved = false;
     setLifted(true);
+    // Pointer events can fire faster than the screen refreshes; apply at most
+    // one lens update per animation frame.
+    let frame = 0;
+    let pending: { x: number; y: number } | null = null;
     const finish = () => {
+      cancelAnimationFrame(frame);
+      pending = null;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
@@ -221,7 +227,14 @@ export function GlassTabs({
     const move = (ev: PointerEvent) => {
       if (!moved && Math.abs((vertical ? ev.clientY : ev.clientX) - start) < 6) return;
       moved = true;
-      setDrag(boxAt(ev.clientX, ev.clientY).box);
+      const firstInFrame = !pending;
+      pending = { x: ev.clientX, y: ev.clientY };
+      if (firstInFrame) {
+        frame = requestAnimationFrame(() => {
+          if (pending) setDrag(boxAt(pending.x, pending.y).box);
+          pending = null;
+        });
+      }
     };
     const up = (ev: PointerEvent) => {
       const { item } = boxAt(ev.clientX, ev.clientY);
@@ -309,7 +322,7 @@ function useLensFilter(
     // Map is drawn for the lifted lens as seen in the (magnified) row's own coordinates.
     const mw = Math.round(w / mag);
     const mh = Math.round(h / mag);
-    const map = displacementMap(mw, mh, mh / 2, Math.min(mh * 0.32, 14));
+    const map = cachedDisplacementMap(mw, mh, mh / 2, Math.min(mh * 0.32, 14));
     const f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
     f.id = id;
     for (const [k, v] of Object.entries({
@@ -347,6 +360,7 @@ function useLensFilter(
   useEffect(() => {
     if (!active || !supportsLiquidGlass) return;
     let raf = 0;
+    let last = '';
     const tick = () => {
       const lens = lensRef.current;
       const img = imgRef.current;
@@ -357,10 +371,20 @@ function useLensFilter(
         const W = lens.offsetWidth;
         const H = lens.offsetHeight;
         const ox = originX === 'center' ? W / 2 : originX;
-        img.setAttribute('x', String(t.m41 + ox - ox / k));
-        img.setAttribute('y', String(t.m42 + H / 2 - H / (2 * k)));
-        img.setAttribute('width', String(W / k));
-        img.setAttribute('height', String(H / k));
+        const x = (t.m41 + ox - ox / k).toFixed(1);
+        const y = (t.m42 + H / 2 - H / (2 * k)).toFixed(1);
+        const w = (W / k).toFixed(1);
+        const h = (H / k).toFixed(1);
+        // Touching the filter makes the browser re-render it: only do so when
+        // the lens actually moved (a held, still lens costs nothing).
+        const key = `${x},${y},${w},${h}`;
+        if (key !== last) {
+          last = key;
+          img.setAttribute('x', x);
+          img.setAttribute('y', y);
+          img.setAttribute('width', w);
+          img.setAttribute('height', h);
+        }
       }
       raf = requestAnimationFrame(tick);
     };

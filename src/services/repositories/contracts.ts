@@ -20,6 +20,7 @@ import type {
   Specialty,
 } from '@/domain/types';
 import type { MaternalRecord } from '@/domain/maternal/types';
+import type { HealthRecord } from '@/domain/health/types';
 
 export interface DirectoryRepository {
   listSpecialties(): Promise<Specialty[]>;
@@ -55,4 +56,10 @@ export interface ProfileRepository {
 export interface MaternalRepository {
   load(patientId: ID): Promise<MaternalRecord>;
   save(patientId: ID, record: MaternalRecord): Promise<void>;
+}
+
+/** Personal health record, one document per patient. */
+export interface HealthRepository {
+  load(patientId: ID): Promise<HealthRecord>;
+  save(patientId: ID, record: HealthRecord): Promise<void>;
 }

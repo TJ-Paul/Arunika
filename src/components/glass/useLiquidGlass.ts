@@ -38,6 +38,55 @@ export const supportsLiquidGlass = (() => {
   return chromium && CSS.supports('backdrop-filter', 'blur(1px)');
 })();
 
+/**
+ * Rough "is this a low-end phone" check: few CPU cores or little memory.
+ * Such devices get a lighter blur (see html.lg-lite in styles.css). The glass,
+ * lens and animations stay; only the costliest part is scaled down.
+ */
+export const isLowEndDevice = (() => {
+  if (typeof navigator === 'undefined') return false;
+  const cores = navigator.hardwareConcurrency ?? 8;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  return cores <= 4 || memory <= 3;
+})();
+
+/**
+ * Marks the page as "moving" (html.lg-moving) while anything scrolls, is swiped,
+ * panned (maps) or wheeled, and for ~150ms after. CSS uses it to swap the
+ * expensive refraction filter for a plain blur during movement, so scrolling
+ * stays smooth. Installed once, with passive listeners only.
+ */
+let motionTrackerInstalled = false;
+function installMotionTracker() {
+  if (motionTrackerInstalled || typeof window === 'undefined') return;
+  motionTrackerInstalled = true;
+  const root = document.documentElement;
+  if (isLowEndDevice) root.classList.add('lg-lite');
+  let timer = 0;
+  const onMove = () => {
+    if (!root.classList.contains('lg-moving')) root.classList.add('lg-moving');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => root.classList.remove('lg-moving'), 150);
+  };
+  // capture: also catches scrolling inside containers (menu sheet, tables, maps).
+  const opts = { passive: true, capture: true } as const;
+  window.addEventListener('scroll', onMove, opts);
+  window.addEventListener('wheel', onMove, opts);
+  window.addEventListener('touchmove', onMove, opts);
+}
+
+/** Displacement maps are pure functions of size; reuse them (menu reopening, route changes). */
+const mapCache = new Map<string, string>();
+export function cachedDisplacementMap(w: number, h: number, r: number, bezel: number): string {
+  const key = `${w}x${h}r${r.toFixed(1)}b${bezel.toFixed(1)}`;
+  let url = mapCache.get(key);
+  if (!url) {
+    url = displacementMap(w, h, r, bezel);
+    mapCache.set(key, url);
+  }
+  return url;
+}
+
 /** One hidden <svg> that holds every glass filter on the page. */
 export function filterHost(): SVGSVGElement {
   let host = document.getElementById('liquid-glass-filters') as SVGSVGElement | null;
@@ -160,6 +209,7 @@ export function useLiquidGlass(ref: RefObject<HTMLElement>, options: LiquidGlass
   useEffect(() => {
     const el = ref.current;
     if (!el || !supportsLiquidGlass) return;
+    installMotionTracker();
     const id = `lg-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const host = filterHost();
     let lastKey = '';
@@ -172,7 +222,7 @@ export function useLiquidGlass(ref: RefObject<HTMLElement>, options: LiquidGlass
       const key = `${w}x${h}r${r}`;
       if (key === lastKey) return;
       lastKey = key;
-      const map = displacementMap(w, h, r, Math.min(bezel, w / 2, h / 2));
+      const map = cachedDisplacementMap(w, h, r, Math.min(bezel, w / 2, h / 2));
       host.querySelector(`#${id}`)?.remove();
       host.appendChild(buildFilter(id, w, h, map, strength));
       const value = `blur(${blur}px) url(#${id}) saturate(${saturate})`;

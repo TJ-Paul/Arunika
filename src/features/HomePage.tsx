@@ -21,6 +21,7 @@ import { useMaternalRecord } from './maternal/useMaternalRecord';
  * among many, not the theme of the whole app.
  */
 const SERVICES: { to: string; key: string; icon: IconName; size: 'xl' | 'wide' | 'sm'; tone: string }[] = [
+  { to: '/health', key: 'health', icon: 'heart', size: 'wide', tone: 'violet' },
   { to: '/nearby', key: 'nearby', icon: 'pin', size: 'wide', tone: 'teal' },
   { to: '/emergency', key: 'emergency', icon: 'emergency', size: 'wide', tone: 'red' },
   { to: '/hospitals', key: 'hospitals', icon: 'hospital', size: 'sm', tone: 'aqua' },

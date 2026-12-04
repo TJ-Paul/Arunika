@@ -17,7 +17,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<PatientProfile>();
 
   useEffect(() => {
-    services.profile.getCurrent().then(setProfile);
+    // Prototype: pre-load the sample patients on first open, then read who is signed in.
+    services.samples
+      .seedIfNeeded()
+      .then(() => services.profile.getCurrent())
+      .then(setProfile);
   }, []);
 
   const saveProfile = async (next: PatientProfile) => {
