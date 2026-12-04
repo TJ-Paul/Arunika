@@ -2269,3 +2269,82 @@ progress {
 .demo-accounts > button.link {
   margin-top: var(--s-4);
 }
+
+/* ---------- Welcome screen (first screen: sign in / create / guest) ---------- */
+.welcome {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: var(--s-6) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
+}
+.welcome-lang {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  min-height: 40px;
+  font-size: var(--fs-sm);
+}
+.welcome-inner {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  margin-top: 8vh;
+  animation: rise 600ms var(--ease-out) both;
+}
+.welcome-brand {
+  text-align: center;
+}
+.welcome-brand .brand-mark {
+  display: inline-block;
+  width: 64px;
+  height: 64px;
+}
+.welcome-brand h1 {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--primary-deep);
+}
+.welcome-brand p {
+  margin: 0 auto;
+  max-width: 28ch;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.welcome-actions > button:not(.link) {
+  min-height: 52px;
+  font-size: var(--fs-lg);
+}
+.welcome-actions > button.link {
+  align-self: center;
+  min-height: var(--tap);
+  font-size: var(--fs-md);
+}
+.welcome-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.welcome-panel-head h2 {
+  margin: 0;
+}
+.welcome-panel .form {
+  max-width: none;
+}
+.welcome-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}

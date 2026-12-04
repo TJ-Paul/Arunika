@@ -109,6 +109,10 @@ export const personalEn = {
   'personal.auth.doctors': 'Doctors',
   'personal.auth.doctorTitle': 'Signed in as a doctor',
   'personal.auth.openPortal': 'Open doctor portal',
+  'personal.auth.create': 'Create account',
+  'personal.auth.createTitle': 'Create an account',
+  'personal.auth.guest': 'Continue as guest',
+  'personal.auth.deviceNote': 'Prototype: accounts and health data are saved only on this device.',
 
   // Sample data reset (prototype demo)
   'personal.samples.reset': 'Reset sample data',
@@ -224,6 +228,10 @@ export const personalBn: Record<keyof typeof personalEn, string> = {
   'personal.auth.doctors': 'ডাক্তার',
   'personal.auth.doctorTitle': 'ডাক্তার হিসেবে সাইন ইন করা আছে',
   'personal.auth.openPortal': 'ডাক্তার পোর্টাল খুলুন',
+  'personal.auth.create': 'অ্যাকাউন্ট খুলুন',
+  'personal.auth.createTitle': 'নতুন অ্যাকাউন্ট',
+  'personal.auth.guest': 'অতিথি হিসেবে দেখুন',
+  'personal.auth.deviceNote': 'প্রোটোটাইপ: অ্যাকাউন্ট আর স্বাস্থ্য তথ্য শুধু এই ফোনেই সংরক্ষিত থাকে।',
 
   // Sample data reset (prototype demo)
   'personal.samples.reset': 'নমুনা তথ্য নতুন করে দিন',

@@ -51,6 +51,10 @@ const MESSAGES_BN: Record<string, string> = {
     'কোডটির মেয়াদ শেষ বা বাতিল হয়েছে। রোগীর কাছে নতুন কোড চান।',
   'This code only allows viewing.': 'এই কোড দিয়ে শুধু দেখা যায়।',
   // authService (demo sign-in)
+  'Enter a valid Bangladeshi mobile number.': 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।',
+  'Use a password of at least 4 characters.': 'কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।',
+  'An account with this mobile number already exists. Sign in instead.':
+    'এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।',
   'That mobile number and password don’t match.': 'মোবাইল নম্বর আর পাসওয়ার্ড মিলছে না।',
   'Something went wrong. Please try again.': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
 };

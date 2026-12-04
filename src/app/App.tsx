@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { EmptyState } from '@/components/ui';
 import { HomePage } from '@/features/HomePage';
@@ -33,7 +34,7 @@ import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LanguageProvider, useLanguage } from '@/i18n/LanguageContext';
 import { CompareProvider } from './CompareContext';
 import { LookupsProvider } from './LookupsContext';
-import { ProfileProvider } from './ProfileContext';
+import { ProfileProvider, useProfile } from './ProfileContext';
 
 /** App shell: global providers + route table. New modules add routes here. */
 export function App() {
@@ -44,7 +45,15 @@ export function App() {
           <CompareProvider>
             <BrowserRouter>
               <Routes>
-                <Route element={<Layout />}>
+                {/* First screen: sign in / create account / continue as guest (full screen). */}
+                <Route path="login" element={<LoginPage />} />
+                <Route
+                  element={
+                    <RequireChoice>
+                      <Layout />
+                    </RequireChoice>
+                  }
+                >
                   <Route index element={<HomePage />} />
                   <Route path="hospitals" element={<HospitalListPage />} />
                   <Route path="hospitals/:id" element={<HospitalDetailPage />} />
@@ -61,7 +70,6 @@ export function App() {
                   <Route path="compare" element={<ComparePage />} />
                   <Route path="book/:doctorId" element={<BookAppointmentPage />} />
                   <Route path="appointments" element={<MyAppointmentsPage />} />
-                  <Route path="login" element={<LoginPage />} />
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="health-card" element={<HealthCardPage />} />
                   <Route path="emergency" element={<EmergencyPage />} />
@@ -83,6 +91,17 @@ export function App() {
       </LookupsProvider>
     </LanguageProvider>
   );
+}
+
+/**
+ * The app opens on the welcome screen: until someone signs in, creates an
+ * account or chooses "continue as guest", every page redirects there.
+ */
+function RequireChoice({ children }: { children: ReactNode }) {
+  const { profile, doctor, guest, ready } = useProfile();
+  if (!ready) return null;
+  if (!profile && !doctor && !guest) return <Navigate to="/login" replace />;
+  return <>{children}</>;
 }
 
 /** Fallback for unknown routes, shown in the current UI language. */
