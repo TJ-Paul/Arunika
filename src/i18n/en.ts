@@ -3,6 +3,7 @@ import { nearbyEn } from './messages/nearby';
 import { directoryEn } from './messages/directory';
 import { personalEn } from './messages/personal';
 import { healthEn } from './messages/health';
+import { familyEn } from './messages/family';
 
 /** English UI text. The source of truth: every key here must exist in bn.ts. */
 export const en = {
@@ -94,6 +95,9 @@ export const en = {
   'common.back': 'Back',
   'common.save': 'Save',
   'common.cancel': 'Cancel',
+  'common.deleted': 'Deleted',
+  'common.undo': 'Undo',
+  'common.confirmDelete': 'Tap again to delete',
   'badge.sample': 'Sample data',
   'badge.sampleTitle': 'Fictional demo data',
   'badge.public': 'Public listing',
@@ -131,6 +135,7 @@ export const en = {
   ...directoryEn,
   ...personalEn,
   ...healthEn,
+  ...familyEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

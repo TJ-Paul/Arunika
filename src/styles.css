@@ -363,7 +363,7 @@ html.lg-lite .glass {
   border-bottom: 1px solid var(--border);
 }
 .topbar-inner {
-  max-width: 1240px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 0 var(--s-4);
 }
@@ -633,6 +633,55 @@ html.lg-lite .glass {
     display: none !important;
   }
 }
+@media (min-width: 768px) {
+  .show-phone {
+    display: none !important;
+  }
+}
+.more-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.more-btn.on {
+  color: var(--primary-deep);
+}
+/* The More sheet drops down from the button at the top right. */
+.sheet {
+  top: calc(64px + env(safe-area-inset-top));
+  bottom: auto !important;
+  left: auto !important;
+  width: min(300px, calc(100vw - 2 * var(--s-3)));
+  transform-origin: top right !important;
+}
+.tabbar {
+  grid-template-columns: repeat(5, 1fr);
+}
+.emergency-big {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 420px);
+  min-height: 64px;
+  margin: var(--s-5) auto 0;
+  border-radius: var(--r-pill);
+  background: var(--bad);
+  color: #fff !important;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(179, 38, 30, 0.35);
+}
+.emergency-big:hover {
+  background: var(--bad-hover);
+}
+.emergency-big span {
+  font-size: 1.5rem;
+}
 @media (min-width: 1180px) {
   /* (higher specificity: this block sits before the 768px rules) */
   .topbar .topbar-inner {
@@ -647,9 +696,7 @@ html.lg-lite .glass {
   }
 }
 @media (min-width: 768px) {
-  .tabbar,
-  .sheet,
-  .sheet-backdrop {
+  .tabbar {
     display: none;
   }
   .footer {
@@ -2187,6 +2234,7 @@ progress {
 .dash-grid {
   display: grid;
   gap: var(--s-4);
+  align-items: start;
 }
 .dash-grid h2 {
   font-size: var(--fs-lg);
@@ -2207,9 +2255,13 @@ progress {
     grid-row: span 2;
   }
 }
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .dash-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    align-items: start;
+  }
+  .dash-meds {
+    grid-row: auto;
   }
 }
 .hc-severe {
@@ -2355,6 +2407,502 @@ progress {
  * icon tiles tighten to match. Form inputs stay at 16px so iPhones don't
  * zoom in when a field is focused. Tap targets stay ≥ 40px.
  */
+/* ---------- Health tabs (links styled as the segmented control) ---------- */
+.tabs-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.tabs-links a.active {
+  background: var(--surface);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.health-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--s-4);
+  padding: 5px;
+  border-radius: var(--r-pill);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.health-tabs::-webkit-scrollbar {
+  display: none;
+}
+.health-tabs a {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--dur);
+}
+.health-tabs a.active {
+  color: var(--primary-deep);
+}
+
+/* ---------- Pill choices (goal, relation, gender…) ---------- */
+.choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.choices legend {
+  font-weight: 600;
+  margin-bottom: var(--s-2);
+  padding: 0;
+}
+.choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choices button {
+  min-height: 38px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+.choices button.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ---------- Fitness ---------- */
+.check-list,
+.meal-plan,
+.plain-list {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.check-list label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  background: rgba(118, 118, 128, 0.08);
+  cursor: pointer;
+}
+.check-list input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+.check-list label span:nth-of-type(1) {
+  flex: 1;
+  font-weight: 600;
+}
+.check-list input:checked + span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.meal-plan li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.meal-plan li:last-child {
+  border-bottom: 0;
+}
+.plain-list li.done {
+  opacity: 0.65;
+}
+.week-strip {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.week-strip li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+.week-strip .wd {
+  font-weight: 600;
+  color: var(--muted);
+}
+.week-strip .dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.week-strip .rest .dot {
+  width: 6px;
+  height: 6px;
+  margin: 10px 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.15);
+}
+.week-strip .done .dot {
+  background: var(--primary);
+}
+.week-strip .today .wd {
+  color: var(--primary);
+}
+.week-strip .today .dot {
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* ---------- Family ---------- */
+.family-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.family-card > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.family-card .go {
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.family-card.pending {
+  opacity: 0.85;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.family-request + .family-request {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Stacked cards directly on a page never touch. */
+.content > .card + .card,
+.content > .grid-2 + .card,
+.content > .card + .grid-2 {
+  margin-top: var(--s-4);
+}
+
+.add-toggle {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.quick-tip .tag {
+  justify-self: start;
+}
+.quick-tip {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+}
+.quick-tip-text {
+  margin: 0;
+  animation: tip-in 0.5s ease;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-tip-text {
+    animation: none;
+  }
+}
+
+.day-nav {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.day-nav > button.secondary {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.4rem;
+}
+.day-title {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.day-title h2 {
+  margin: 0;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none !important;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.week-day:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.collapse-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: none !important;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.collapse-head h2 {
+  margin: 0;
+  flex: 1;
+}
+.collapse-head .chev {
+  font-size: 1.1rem;
+}
+
+.meal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+
+.check-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.check-list li > label {
+  flex: 1;
+}
+.step-btn {
+  flex: none;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.add-ex {
+  width: 100%;
+  margin-top: var(--s-3);
+}
+.add-ex-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-md, 14px);
+  background: rgba(118, 118, 128, 0.08);
+}
+.add-ex-form input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  background: #fff;
+}
+.add-ex-form input:first-child {
+  grid-column: 1 / -1;
+}
+.add-ex-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.25);
+}
+.add-ex-form > * {
+  grid-column: 1 / -1;
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgba(118, 118, 128, 0.12);
+}
+.seg button {
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.seg button.on {
+  background: #fff;
+  color: var(--primary-deep);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+.add-ex-nums {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.add-ex-nums input {
+  flex: 1;
+}
+.add-ex-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.add-ex-actions button[type='submit'] {
+  flex: 1;
+  min-height: 44px;
+}
+
+.day-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.day-pick button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.day-pick button.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.routine-row {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  align-content: center;
+  padding: 6px var(--s-3);
+  border-radius: var(--r-sm);
+  background: rgba(118, 118, 128, 0.08);
+}
+.routine-row .muted {
+  font-size: var(--fs-sm);
+}
+
+.routine-main h2 {
+  margin: 0 0 var(--s-2);
+}
+.routine-main .add-ex {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.plan-more {
+  border-top: 1px solid var(--border);
+  padding-top: var(--s-3);
+}
+.plan-more summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.plan-more summary::-webkit-details-marker {
+  display: none;
+}
+.plan-more summary::after {
+  content: '▾';
+  margin-left: auto;
+}
+.plan-more[open] summary::after {
+  content: '▴';
+}
+.plan-more[open] summary {
+  margin-bottom: var(--s-3);
+}
+.plan-more > :not(summary) + * {
+  margin-top: var(--s-4);
+}
+
+.ai-note.page-bottom {
+  margin-top: var(--s-5);
+}
+.ai-note {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.1), rgba(45, 212, 191, 0.12));
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
 @media (max-width: 480px) {
   :root {
     font-size: 14px;
@@ -2435,4 +2983,608 @@ progress {
   .welcome-actions > button:not(.link) {
     min-height: 46px;
   }
+}
+
+.undo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: #16302b;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.undo-bar button {
+  background: #fff;
+  color: #0f6e63;
+  padding: 0.35rem 0.9rem;
+}
+button.armed {
+  color: #b3261e !important;
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .undo-bar {
+    bottom: 24px;
+  }
+}
+
+/* ---------- Desktop (laptop and up) ---------- */
+@media (min-width: 1024px) {
+  /* Home: emergency and the tip side by side under the hero. */
+  .hero {
+    margin-bottom: var(--s-5);
+  }
+  .home-quick {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 2fr;
+    gap: var(--s-4);
+    align-items: stretch;
+  }
+  .home-quick .emergency-big {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .home-quick .quick-tip {
+    margin: 0;
+  }
+  /* Home: even three-column service tiles, icon beside the title. */
+  .bento {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: auto;
+  }
+  .bento .size-xl,
+  .bento .size-wide,
+  .bento .size-sm {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .bento-tile,
+  .app:not(.details-on) .bento-tile.size-sm {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 96px;
+  }
+  .hero-network {
+    width: min(100%, 330px);
+  }
+  .home-quick .emergency-big {
+    border-radius: var(--r-lg);
+    min-height: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* "+ Add …" buttons: a normal-sized pill, not a full-width bar. */
+  .add-toggle {
+    width: auto;
+    padding: 0 var(--s-5);
+  }
+  /* My Health tabs: hug their content instead of spanning the page. */
+  .health-tabs {
+    width: fit-content;
+    max-width: 100%;
+  }
+  /* Lists of cards (medicines, check-ups, visits): two columns. */
+  .content .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  /* Fitness: workout wider than the food card. */
+  .fitness-grid {
+    grid-template-columns: 1.3fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .content ul.list {
+    padding-left: 0;
+  }
+}
+@media (min-width: 768px) {
+  /* Nearby: the location button stays on one line, the note sits beside it. */
+  .filter-bar > button {
+    white-space: nowrap;
+    flex: none;
+  }
+  .filter-bar > .error {
+    flex: 1;
+  }
+}
+@media (min-width: 1024px) {
+  /* Notes and counts inside a two-column list span the full row. */
+  .content .list > p,
+  .content .list > .pager,
+  .content .list > nav,
+  .content .list > .row {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+@media (min-width: 1024px) {
+  /* Profile: fields in two columns, section titles and messages full width. */
+  .profile-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-5);
+    max-width: 880px;
+  }
+  .profile-form > h3,
+  .profile-form > p,
+  .profile-form > .error {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .profile-form > button[type='submit'] {
+    grid-column: 1;
+    justify-self: start;
+    padding: 0 var(--s-6);
+  }
+}
+@media (min-width: 1024px) {
+  /* More menu lines up with the ☰ button inside the centred header. */
+  .sheet {
+    right: max(var(--s-3), calc((100vw - 1180px) / 2 + var(--s-4))) !important;
+  }
+}
+
+/* "+ Add …" actions: outlined, so they never look like the main action on a card. */
+.add-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.add-chip,
+.add-toggle {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+  color: var(--primary-deep);
+  font-weight: 700;
+}
+.add-chip:hover,
+.add-toggle:hover {
+  background: var(--primary-soft);
+}
+.add-chip.on {
+  background: var(--primary-soft);
+}
+/* Card action rows: main action left, links pushed right. */
+.row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+button.link.quiet {
+  color: var(--muted);
+}
+.checkup-list {
+  margin-top: var(--s-4);
+}
+
+/* ---------- My Health: left sidebar on laptops ---------- */
+.health-shell {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+.health-side {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--r-lg);
+}
+.health-side a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-md, 14px);
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur);
+}
+.health-side a:hover {
+  color: var(--ink);
+}
+.health-side a.active {
+  color: var(--primary-deep);
+}
+.health-main {
+  min-width: 0;
+}
+.health-main > .page-header:first-child {
+  margin-top: 0;
+}
+.health-side.glass-tabs {
+  align-items: stretch;
+  border-radius: var(--r-lg);
+}
+.health-side a {
+  justify-content: flex-start;
+}
+
+/* Two-way switch with the sliding glass bubble. */
+.seg.seg-glass {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+  border-radius: var(--r-pill);
+}
+.seg.seg-glass button,
+.seg.seg-glass button.active {
+  background: none;
+  box-shadow: none;
+}
+.seg.seg-glass button.active {
+  color: var(--primary-deep);
+}
+
+/* Add-exercise: a light, compact form instead of a grey box. */
+.add-ex-form {
+  grid-template-columns: minmax(150px, auto) 1fr;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-3) 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+.add-ex-form > * {
+  grid-column: 1 / -1;
+}
+.add-ex-form > .seg-glass {
+  grid-column: 1;
+}
+.add-ex-form > .seg-glass + .add-ex-nums {
+  grid-column: 2;
+}
+.add-ex-form input {
+  min-height: 40px;
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.8);
+}
+.add-ex-form .seg.seg-glass {
+  padding: 3px;
+}
+.add-ex-form .seg.seg-glass button {
+  min-height: 34px;
+  font-size: var(--fs-sm);
+}
+.add-ex-actions {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: var(--s-3);
+}
+.add-ex-actions button[type='submit'],
+.add-ex-actions button:not(.link) {
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--s-5);
+}
+.add-ex-form input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.add-ex-nums {
+  min-width: 0;
+}
+.add-ex-form {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.add-ex-form > .seg-glass {
+  min-width: 150px;
+}
+/* Cancel on the left, Add on the right. */
+.add-ex-actions {
+  justify-content: space-between;
+}
+/* Time / Reps switch sits between Cancel and Add. */
+.add-ex-actions > .seg-glass {
+  flex: 0 1 170px;
+  min-width: 0;
+}
+.add-ex-form > .add-ex-nums {
+  grid-column: 1 / -1;
+}
+
+.quick-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.tip-star {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.tip-star.on {
+  color: var(--gold, #e0a100);
+}
+
+/* Health card: switch between me and connected family. */
+.card-who {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--s-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.card-who button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card-who button.active {
+  color: var(--primary-deep);
+}
+
+/* ---------- Family: missed medicine alerts ---------- */
+.missed-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0;
+}
+.missed-alert {
+  border: 1px solid rgba(179, 38, 30, 0.25);
+  background: linear-gradient(135deg, #fff5f3, #fff);
+}
+.missed-alert p {
+  margin: 0 0 var(--s-2);
+  color: var(--bad);
+}
+.missed-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: inherit;
+  text-decoration: none;
+}
+.missed-link > span:first-child {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.missed-link strong {
+  color: var(--bad);
+}
+.missed-link .go {
+  color: var(--bad);
+  font-weight: 700;
+}
+.call-btn {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+.family-dose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 40px;
+}
+.family-dose.late > span {
+  color: var(--bad);
+  font-weight: 600;
+}
+.family-dose .badge {
+  margin-left: 6px;
+}
+.small-btn {
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.family-add {
+  width: 100%;
+  margin-top: var(--s-4);
+}
+@media (min-width: 1024px) {
+  .family-add {
+    width: auto;
+  }
+}
+
+/* Emergency and the tip sit right under the search box, inside the hero. */
+.hero .home-quick {
+  grid-column: 1 / -1;
+  margin-top: var(--s-4);
+}
+@media (min-width: 1024px) {
+  .hero .home-quick {
+    grid-template-columns: minmax(170px, 0.8fr) 2fr;
+  }
+}
+/* Search, Emergency and tip share one width; less space before the services. */
+.hero .hero-search {
+  max-width: none;
+}
+.hero .home-quick {
+  max-width: none;
+}
+@media (min-width: 1024px) {
+  .hero {
+    margin-bottom: 0;
+  }
+  .hero + .section-title,
+  .hero ~ .section-title {
+    margin-top: var(--s-4);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-network {
+    width: min(100%, 290px);
+  }
+}
+
+/* ---------- Settings: Home buttons ---------- */
+.settings-card {
+  max-width: 640px;
+}
+.tile-settings {
+  list-style: none;
+  margin: var(--s-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.tile-settings li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 6px var(--s-2);
+  border-radius: var(--r-sm);
+  background: rgba(118, 118, 128, 0.06);
+}
+.tile-settings li.off {
+  opacity: 0.6;
+}
+.tile-settings label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tile-settings input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+.tile-settings .orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.tile-move {
+  display: flex;
+  gap: 4px;
+}
+.tile-move button {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+/* The bar has as many columns as the person put in it. */
+.tabbar {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.settings-grid {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-3);
+}
+.settings-grid .settings-card {
+  max-width: none;
+}
+.tile-settings li {
+  flex-wrap: wrap;
+}
+.tile-name {
+  flex: 1;
+  min-width: 90px;
+  font-weight: 600;
+}
+.place-pick {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgba(118, 118, 128, 0.12);
+}
+.place-pick button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.place-pick button.on {
+  background: #fff;
+  color: var(--primary-deep);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+@media (min-width: 1024px) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+/* Compact up/down arrows stacked at the start of each row. */
+.tile-settings li {
+  flex-wrap: nowrap;
+}
+.tile-settings .tile-move {
+  order: -1;
+  flex-direction: column;
+  gap: 2px;
+}
+.tile-settings .tile-move button {
+  width: 28px;
+  min-height: 22px;
+  height: 22px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+.tile-settings .orb {
+  flex: none;
+}
+.tile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.place-pick {
+  flex: none;
+}
+.place-pick button {
+  padding: 0 7px;
+}
+.tile-settings li {
+  gap: 6px;
+  padding: 6px;
 }

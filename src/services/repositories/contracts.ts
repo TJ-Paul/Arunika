@@ -21,6 +21,7 @@ import type {
 } from '@/domain/types';
 import type { MaternalRecord } from '@/domain/maternal/types';
 import type { HealthRecord } from '@/domain/health/types';
+import type { FamilyLink } from '@/domain/family/family';
 
 export interface DirectoryRepository {
   listSpecialties(): Promise<Specialty[]>;
@@ -64,4 +65,10 @@ export interface MaternalRepository {
 export interface HealthRepository {
   load(patientId: ID): Promise<HealthRecord>;
   save(patientId: ID, record: HealthRecord): Promise<void>;
+}
+
+/** Family connections between patient accounts (all links, both directions). */
+export interface FamilyRepository {
+  list(): Promise<FamilyLink[]>;
+  saveAll(links: FamilyLink[]): Promise<void>;
 }

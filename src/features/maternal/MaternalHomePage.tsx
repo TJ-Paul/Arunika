@@ -1,16 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, EmptyState, PageHeader, SelectField, TextField } from '@/components/ui';
-import { ageInMonths } from '@/domain/maternal/growth';
+import { Card, PageHeader, SelectField, TextField } from '@/components/ui';
 import { ancSchedule, gestationalAge } from '@/domain/maternal/pregnancy';
 import type { Sex } from '@/domain/maternal/types';
-import { vaccineSchedule } from '@/domain/maternal/vaccines';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, today } from '@/lib/dates';
 import { services } from '@/services/container';
 import { useMaternalRecord } from './useMaternalRecord';
 
-/** Hub for the Mother & Newborn module: current pregnancy + children. */
+/** Pregnancy tracker (women). Children live in Baby care (/baby). */
 export function MaternalHomePage() {
   const { t } = useLanguage();
   const { profile, record, error, run } = useMaternalRecord();
@@ -27,15 +25,30 @@ export function MaternalHomePage() {
 
   const pregnancy = services.maternal.activePregnancy(record);
 
+  // Men can't be pregnant: point them to Family to follow their wife's pregnancy.
+  if (profile.gender === 'male') {
+    return (
+      <>
+        <PageHeader title={t('home.pregnancy.title')} />
+        <section className="card">
+          <p>{t('pregnancy.forWomen')}</p>
+          <p>{t('pregnancy.followPartner')}</p>
+          <Link to="/family" className="button">
+            {t('pregnancy.goFamily')}
+          </Link>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title={t('maternal.title')} subtitle={t('maternal.subtitle')} />
+      <PageHeader title={t('home.pregnancy.title')} subtitle={t('home.pregnancy.text')} />
 
       <Link to="/mother/danger-signs" className="danger-banner">
         {t('maternal.dangerBanner')}
       </Link>
 
-      <h2>{t('maternal.pregnancy')}</h2>
       {pregnancy ? (
         <PregnancySummary
           edd={pregnancy.edd}
@@ -44,46 +57,6 @@ export function MaternalHomePage() {
       ) : (
         <StartPregnancyForm onSubmit={(lmp, edd) => run((id) => services.maternal.startPregnancy(id, { lmp, edd }))} />
       )}
-
-      <h2>{t('maternal.children')}</h2>
-      {record.children.length === 0 ? (
-        <EmptyState message={t('maternal.noChildren')} />
-      ) : (
-        <div className="grid-2">
-          {record.children.map((c) => {
-            const months = ageInMonths(c.dob, today());
-            const due = vaccineSchedule(
-              c.dob,
-              today(),
-              record.doses.filter((d) => d.childId === c.id),
-            ).filter((d) => d.status === 'due' || d.status === 'overdue');
-            return (
-              <Link key={c.id} to={`/mother/child/${c.id}`} className="card-link">
-                <Card>
-                  <h3>{c.name}</h3>
-                  <p className="muted">
-                    {t('maternal.childAgeBorn', {
-                      age:
-                        months < 1
-                          ? t('maternal.weeksOld', { n: Math.floor(months * 4.35) })
-                          : t('maternal.monthsOld', { n: Math.floor(months) }),
-                      date: formatDate(c.dob),
-                    })}
-                  </p>
-                  <p>
-                    {due.length > 0 ? (
-                      <span className="badge badge-warn">{t('maternal.vaccinesDue', { n: due.length })}</span>
-                    ) : (
-                      <span className="badge badge-ok">{t('maternal.vaccinesUpToDate')}</span>
-                    )}
-                  </p>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-      <AddChildForm onSubmit={(child) => run((id) => services.maternal.addChild(id, child))} />
 
       {error && <p className="error">{error}</p>}
       <p className="muted">{t('maternal.hubDisclaimer')}</p>
@@ -139,7 +112,7 @@ function StartPregnancyForm({ onSubmit }: { onSubmit: (lmp: string, edd?: string
   );
 }
 
-function AddChildForm({
+export function AddChildForm({
   onSubmit,
 }: {
   onSubmit: (child: { name: string; dob: string; sex: Sex; birthWeightKg?: number }) => Promise<boolean>;

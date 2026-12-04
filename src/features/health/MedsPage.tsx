@@ -1,7 +1,8 @@
+import { ConfirmButton } from '@/components/Undo';
 import { useState, type FormEvent } from 'react';
-import { EmptyState, PageHeader } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { checkMedicine } from '@/domain/health/allergyCheck';
-import { adherence, dosesFor, isActiveOn, timesFromNotation, type ScheduledDose } from '@/domain/health/meds';
+import { timesFromNotation, type ScheduledDose } from '@/domain/health/meds';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, today } from '@/lib/dates';
 import { services } from '@/services/container';
@@ -46,20 +47,18 @@ export function DoseList({ doses, onToggle }: { doses: ScheduledDose[]; onToggle
 /** Daily medicine list, today's doses with ticks, and 7-day adherence. */
 export function MedsPage() {
   const { t } = useLanguage();
-  const { profile, record, error, run } = useHealthRecord();
+  const { profile, record, error, run, remove } = useHealthRecord();
   const [name, setName] = useState('');
   const [dose, setDose] = useState('');
   const [times, setTimes] = useState('');
   const [startOn, setStartOn] = useState(today());
   const [endOn, setEndOn] = useState('');
+  const [adding, setAdding] = useState(false);
 
   if (!profile) return <NeedProfile />;
   if (!record) return <p className="muted">{t('common.loading')}</p>;
 
   const day = today();
-  const doses = dosesFor(day, record.medications, record.dosesTaken);
-  const rate = adherence(day, 7, record.medications, record.dosesTaken);
-  const toggle = (d: ScheduledDose) => run((id) => services.health.toggleDose(id, d.medication.id, day, d.time));
   const conflicts = name.trim() ? checkMedicine(name, record.allergies) : [];
 
   const add = async (e: FormEvent) => {
@@ -78,6 +77,7 @@ export function MedsPage() {
       setDose('');
       setTimes('');
       setEndOn('');
+      setAdding(false);
     }
   };
 
@@ -86,15 +86,7 @@ export function MedsPage() {
 
   return (
     <>
-      <PageHeader title={t('health.med.title')} subtitle={t('health.med.subtitle')} />
       {error && <p className="error">{error}</p>}
-
-      <Section
-        title={t('health.med.today')}
-        action={rate !== undefined && <span className="badge badge-neutral">{t('health.med.adherence', { pct: Math.round(rate * 100) })}</span>}
-      >
-        {doses.length === 0 ? <EmptyState message={t('health.med.noneToday')} /> : <DoseList doses={doses} onToggle={toggle} />}
-      </Section>
 
       <Section title={t('health.med.list')}>
         {current.length === 0 ? (
@@ -110,26 +102,25 @@ export function MedsPage() {
                       {m.dose && <span className="muted"> · {m.dose}</span>}
                     </h3>
                     <p className="muted">
-                      {m.times.join(', ')}
-                      {m.endOn && ` · ${t('health.med.until', { date: formatDate(m.endOn) })}`}
-                      {!isActiveOn(m, day) && ` · ${t('health.med.start')} ${formatDate(m.startOn)}`}
+                      {m.times.join(', ')} ·{' '}
+                      {m.endOn
+                        ? `${formatDate(m.startOn)} – ${formatDate(m.endOn)}`
+                        : `${t('health.med.start')} ${formatDate(m.startOn)}`}
                     </p>
                   </div>
                   <div className="row">
-                    <button
-                      type="button"
+                    <ConfirmButton
                       className="secondary"
-                      onClick={() => run((id) => services.health.stopMedication(id, m.id, day))}
+                      onConfirm={() => remove((id) => services.health.stopMedication(id, m.id, day))}
                     >
                       {t('health.med.stop')}
-                    </button>
-                    <button
-                      type="button"
+                    </ConfirmButton>
+                    <ConfirmButton
                       className="link"
-                      onClick={() => run((id) => services.health.removeMedication(id, m.id))}
+                      onConfirm={() => remove((id) => services.health.removeMedication(id, m.id))}
                     >
                       {t('health.remove')}
-                    </button>
+                    </ConfirmButton>
                   </div>
                 </div>
               </article>
@@ -147,36 +138,61 @@ export function MedsPage() {
         )}
       </Section>
 
-      <Section title={t('health.med.add')}>
-        <form className="form card" onSubmit={add}>
-          <div className="grid-2">
-            <label className="field">
-              <span>{t('health.med.name')}</span>
-              <input value={name} placeholder={t('health.visit.medicineHint')} onChange={(e) => setName(e.target.value)} required />
-            </label>
-            <label className="field">
-              <span>{t('health.med.dose')}</span>
-              <input value={dose} placeholder={t('health.visit.doseHint')} onChange={(e) => setDose(e.target.value)} />
-            </label>
-            <label className="field">
-              <span>{t('health.med.times')}</span>
-              <input value={times} placeholder={t('health.med.timesHint')} onChange={(e) => setTimes(e.target.value)} required />
-            </label>
-            <label className="field">
-              <span>{t('health.med.start')}</span>
-              <input type="date" value={startOn} onChange={(e) => setStartOn(e.target.value)} required />
-            </label>
-            <label className="field">
-              <span>
-                {t('health.med.end')} <small className="muted">{t('health.optional')}</small>
-              </span>
-              <input type="date" value={endOn} min={startOn} onChange={(e) => setEndOn(e.target.value)} />
-            </label>
-          </div>
-          <AllergyWarnings conflicts={conflicts} />
-          <button type="submit">{t('health.add')}</button>
-        </form>
-      </Section>
+      {!adding ? (
+        <button type="button" className="add-toggle" onClick={() => setAdding(true)}>
+          + {t('health.med.add')}
+        </button>
+      ) : (
+        <Section title={t('health.med.add')}>
+          <form className="form card" onSubmit={add}>
+            <div className="grid-2">
+              <label className="field">
+                <span>{t('health.med.name')}</span>
+                <input
+                  value={name}
+                  placeholder={t('health.visit.medicineHint')}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.med.dose')}</span>
+                <input
+                  value={dose}
+                  placeholder={t('health.visit.doseHint')}
+                  onChange={(e) => setDose(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.med.times')}</span>
+                <input
+                  value={times}
+                  placeholder={t('health.med.timesHint')}
+                  onChange={(e) => setTimes(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.med.start')}</span>
+                <input type="date" value={startOn} onChange={(e) => setStartOn(e.target.value)} required />
+              </label>
+              <label className="field">
+                <span>
+                  {t('health.med.end')} <small className="muted">{t('health.optional')}</small>
+                </span>
+                <input type="date" value={endOn} min={startOn} onChange={(e) => setEndOn(e.target.value)} />
+              </label>
+            </div>
+            <AllergyWarnings conflicts={conflicts} />
+            <div className="row">
+              <button type="submit">{t('health.add')}</button>
+              <button type="button" className="secondary" onClick={() => setAdding(false)}>
+                {t('common.cancel')}
+              </button>
+            </div>
+          </form>
+        </Section>
+      )}
     </>
   );
 }

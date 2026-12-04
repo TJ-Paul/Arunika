@@ -17,9 +17,40 @@ export type IconName =
   | 'card'
   | 'home'
   | 'menu'
-  | 'heart';
+  | 'heart'
+  | 'family'
+  | 'baby'
+  | 'fitness'
+  | 'pill'
+  | 'doc'
+  | 'mind'
+  | 'bulb';
 
 const PATHS: Record<IconName, ReactNode> = {
+  family: (
+    <>
+      <circle cx="8" cy="6" r="2.5" />
+      <circle cx="16" cy="6" r="2.5" />
+      <circle cx="12" cy="13" r="2" />
+      <path d="M3.5 20v-4a4.5 4.5 0 0 1 6-4.2M20.5 20v-4a4.5 4.5 0 0 0-6-4.2M9 21v-1.5a3 3 0 0 1 6 0V21" />
+    </>
+  ),
+  baby: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M9.5 11h.01M14.5 11h.01M9.5 15a3.5 3.5 0 0 0 5 0M12 4c-1 1.5-.5 3 1 3" />
+    </>
+  ),
+  fitness: <path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" />,
+  pill: (
+    <>
+      <rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)" />
+      <path d="M9.5 9.5l5 5" />
+    </>
+  ),
+  doc: <path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" />,
+  mind: <path d="M12 21v-4M8 17a5 5 0 0 1-3-9 5 5 0 0 1 7-4 5 5 0 0 1 7 4 5 5 0 0 1-3 9z" />,
+  bulb: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />,
   mother: (
     <>
       <circle cx="10" cy="5" r="2.5" />

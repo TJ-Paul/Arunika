@@ -1,5 +1,6 @@
+import { ConfirmButton } from '@/components/Undo';
 import { useState, type FormEvent } from 'react';
-import { EmptyState, PageHeader } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import {
   bmi,
   bmiCategory,
@@ -89,7 +90,7 @@ export function exerciseGoal(record: HealthRecord) {
 /** Measurements, BMI-based plan, and daily food / exercise / water logs. */
 export function LifestylePage() {
   const { t } = useLanguage();
-  const { profile, record, error, run } = useHealthRecord();
+  const { profile, record, error, run, remove } = useHealthRecord();
   const day = today();
   const [m, setM] = useState({ weight: '', height: '', sys: '', dia: '', sugar: '' });
   const [meal, setMeal] = useState<Meal>('lunch');
@@ -154,7 +155,6 @@ export function LifestylePage() {
 
   return (
     <>
-      <PageHeader title={t('health.life.title')} subtitle={t('health.life.subtitle')} />
       {error && <p className="error">{error}</p>}
 
       <div className="grid-2">
@@ -189,16 +189,25 @@ export function LifestylePage() {
               {exercise.map((e) => (
                 <li key={e.id}>
                   {e.kind} · {e.minutes} {t('health.life.minutes')}
-                  <button type="button" className="link" aria-label={t('health.remove')} onClick={() => run((id) => services.health.removeExercise(id, e.id))}>
+                  <ConfirmButton
+                    className="link"
+                    ariaLabel={t('health.remove')}
+                    onConfirm={() => remove((id) => services.health.removeExercise(id, e.id))}
+                  >
                     ✕
-                  </button>
+                  </ConfirmButton>
                 </li>
               ))}
             </ul>
             <form className="form" onSubmit={addExercise}>
               <label className="field">
                 <span>{t('health.life.activity')}</span>
-                <input value={kind} placeholder={t('health.life.activityHint')} onChange={(e) => setKind(e.target.value)} required />
+                <input
+                  value={kind}
+                  placeholder={t('health.life.activityHint')}
+                  onChange={(e) => setKind(e.target.value)}
+                  required
+                />
               </label>
               <label className="field">
                 <span>{t('health.life.minutes')}</span>
@@ -222,9 +231,13 @@ export function LifestylePage() {
                   <li key={f.id}>
                     {t(`health.meal.${f.meal}` as MessageKey)}: {f.item}
                     {f.kcal !== undefined && ` · ${f.kcal} kcal`}
-                    <button type="button" className="link" aria-label={t('health.remove')} onClick={() => run((id) => services.health.removeFood(id, f.id))}>
+                    <ConfirmButton
+                      className="link"
+                      ariaLabel={t('health.remove')}
+                      onConfirm={() => remove((id) => services.health.removeFood(id, f.id))}
+                    >
                       ✕
-                    </button>
+                    </ConfirmButton>
                   </li>
                 ))}
               </ul>
@@ -242,7 +255,12 @@ export function LifestylePage() {
               </label>
               <label className="field">
                 <span>{t('health.life.item')}</span>
-                <input value={item} placeholder={t('health.life.itemHint')} onChange={(e) => setItem(e.target.value)} required />
+                <input
+                  value={item}
+                  placeholder={t('health.life.itemHint')}
+                  onChange={(e) => setItem(e.target.value)}
+                  required
+                />
               </label>
               <label className="field">
                 <span>
@@ -305,9 +323,13 @@ export function LifestylePage() {
                     <td>{x.bpSystolic ? `${x.bpSystolic}/${x.bpDiastolic}` : '—'}</td>
                     <td>{x.sugar ?? '—'}</td>
                     <td>
-                      <button type="button" className="link" aria-label={t('health.remove')} onClick={() => run((id) => services.health.removeMeasurement(id, x.id))}>
+                      <ConfirmButton
+                        className="link"
+                        ariaLabel={t('health.remove')}
+                        onConfirm={() => remove((id) => services.health.removeMeasurement(id, x.id))}
+                      >
                         ✕
-                      </button>
+                      </ConfirmButton>
                     </td>
                   </tr>
                 ))}

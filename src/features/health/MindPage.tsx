@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { PageHeader } from '@/components/ui';
+
 import { articlesForMood } from '@/domain/health/content';
 import type { HealthRecord, Mood } from '@/domain/health/types';
 import type { MessageKey } from '@/i18n/en';
@@ -57,7 +57,6 @@ export function MindPage() {
 
   return (
     <>
-      <PageHeader title={t('health.mind.title')} subtitle={t('health.mind.subtitle')} />
       {error && <p className="error">{error}</p>}
 
       <Section title={t('health.mind.checkin')}>
@@ -84,7 +83,12 @@ export function MindPage() {
         <ul className="list">
           {articlesForMood(todayMood).map((a) => (
             <li key={a.url} className="card article">
-              <a href={a.url} target="_blank" rel="noopener noreferrer" title={t('health.mind.opens', { source: a.source })}>
+              <a
+                href={a.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t('health.mind.opens', { source: a.source })}
+              >
                 <strong>{language === 'bn' ? a.title.bn : a.title.en}</strong>
               </a>
               <span className="badge badge-neutral">{a.source}</span>
@@ -110,3 +114,9 @@ export function MindPage() {
     </>
   );
 }
+
+/** Emoji for each mood value (1–5). */
+export const MOOD_FACES: Record<Mood, string> = Object.fromEntries(MOODS.map((m) => [m.value, m.face])) as Record<
+  Mood,
+  string
+>;

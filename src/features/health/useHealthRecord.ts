@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useUndo } from '@/components/Undo';
 import { useProfile } from '@/app/ProfileContext';
 import type { HealthRecord } from '@/domain/health/types';
 import { useAsync } from '@/hooks/useAsync';
@@ -19,6 +20,7 @@ export function useHealthRecord() {
     return record.importedFromProfile ? record : services.health.importFromProfile(profile);
   }, [profile?.id]);
   const [error, setError] = useState<string>();
+  const offerUndo = useUndo();
 
   // Clear a stale error when the patient changes.
   useEffect(() => setError(undefined), [profile?.id]);
@@ -37,7 +39,21 @@ export function useHealthRecord() {
     }
   }
 
-  return { profile, record: state.data, error, setError, run };
+  /** Runs a delete and offers Undo, which puts the previous record back. */
+  async function remove(write: (patientId: string) => Promise<HealthRecord>): Promise<boolean> {
+    const before = state.data;
+    const ok = await run(write);
+    if (ok && before && profile) {
+      const id = profile.id;
+      offerUndo(async () => {
+        await services.health.restore(id, before);
+        state.reload();
+      });
+    }
+    return ok;
+  }
+
+  return { profile, record: state.data, remove, error, setError, run };
 }
 
 /** Parses an optional number field; empty → undefined, junk → NaN (the service rejects it). */

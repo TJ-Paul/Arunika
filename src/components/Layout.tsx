@@ -6,55 +6,51 @@ import { GlassButton, GlassTabs } from '@/components/glass/Glass';
 import { Icon, type IconName } from '@/components/icons';
 import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
-
-/** Full navigation: shown as a row on laptops and inside the "More" sheet on phones. */
-const NAV: { to: string; label: MessageKey }[] = [
-  { to: '/health', label: 'health.nav' },
-  { to: '/mother', label: 'nav.mother' },
-  { to: '/nearby', label: 'nav.tabNearby' },
-  { to: '/hospitals', label: 'nav.hospitals' },
-  { to: '/doctors', label: 'nav.doctors' },
-  { to: '/diagnostics', label: 'home.diagnostics.title' },
-  { to: '/availability', label: 'home.availability.title' },
-  { to: '/compare', label: 'nav.compare' },
-  { to: '/appointments', label: 'nav.tabBookings' },
-];
-
-/** Extra links only listed in the phone "More" sheet (laptops reach them from the header). */
-const MORE_EXTRA: { to: string; label: MessageKey }[] = [
-  { to: '/health-card', label: 'nav.healthCard' },
-  { to: '/profile', label: 'nav.profile' },
-];
-
-/** Phone bottom tab bar: the destinations people use most. */
-const TABS: { to: string; label: MessageKey; icon: IconName; end?: boolean }[] = [
-  { to: '/', label: 'nav.home', icon: 'home', end: true },
-  { to: '/nearby', label: 'nav.tabNearby', icon: 'pin' },
-  { to: '/mother', label: 'nav.mother', icon: 'mother' },
-  { to: '/health', label: 'health.nav', icon: 'heart' },
-];
+import { useAppLayout } from '@/app/appLayout';
 
 /**
- * Phone "More" sheet: everything that is NOT already in the bottom tab bar
- * (no duplicates such as Mother & Baby or Bookings twice).
+ * Phone "More" sheet: only the rarely used pages. Nothing here is in the tab
+ * bar or on the home page, so no button appears twice.
  */
-const MORE = [...NAV, ...MORE_EXTRA].filter((item) => !TABS.some((tab) => tab.to === item.to));
+const MORE: { to: string; label: MessageKey }[] = [
+  { to: '/availability', label: 'home.availability.title' },
+  { to: '/compare', label: 'nav.compare' },
+  { to: '/health-card', label: 'nav.healthCard' },
+  { to: '/health/share', label: 'nav.doctorAccess' },
+  { to: '/profile', label: 'nav.profile' },
+  { to: '/settings', label: 'settings.title' },
+];
 
 export function Layout() {
-  const { profile, doctor } = useProfile();
+  const { doctor } = useProfile();
   const { selection } = useCompare();
   const { t, language, setLanguage } = useLanguage();
   const location = useLocation();
+  const appLayout = useAppLayout();
+  const placed = [...appLayout.layout.bar, ...appLayout.layout.home];
+  const NAV = appLayout.bar.map((d) => ({ to: d.to, label: d.label }));
+  const TABS: { to: string; label: MessageKey; icon: IconName; end?: boolean }[] = [
+    { to: '/', label: 'nav.home', icon: 'home', end: true },
+    ...appLayout.bar.map((d) => ({ to: d.to, label: d.label, icon: d.icon })),
+  ];
   const [menuOpen, setMenuOpen] = useState(false);
   // "Bulb" mode: off = short labels only; on = descriptions and instructions
   // (anything with className="detail"). Starts off on every visit.
   const [details, setDetails] = useState(false);
   // On a page that lives in the More sheet, the tab bar's lens sits on "More".
   // Signed-in doctors also get their portal in the More sheet (first).
+  const moreBase = MORE.filter((m) => !(m.to === '/availability' && placed.includes('availability')));
   const moreItems: { to: string; label: MessageKey }[] = doctor
-    ? [{ to: '/doctor', label: 'health.doc.portal' }, ...MORE]
-    : MORE;
+    ? [{ to: '/doctor', label: 'health.doc.portal' }, ...moreBase]
+    : moreBase;
   const inMore = moreItems.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
+  // The bar item whose link matches the page most closely is the active one
+  // (so "Medicines" wins over "My Health" on /health/meds).
+  const matches = (to: string) =>
+    to === '/' ? location.pathname === '/' : location.pathname === to || location.pathname.startsWith(`${to}/`);
+  const best = [...TABS.map((x) => x.to), ...NAV.map((x) => x.to)]
+    .filter(matches)
+    .sort((a, b) => b.length - a.length)[0];
   const compareCount = selection.hospitals.length + selection.doctors.length + selection.diagnostics.length;
 
   // Close the phone menu whenever the route changes, and let Esc close it.
@@ -73,7 +69,7 @@ export function Layout() {
 
   const navLinks = (items: { to: string; label: MessageKey }[]) =>
     items.map((item) => (
-      <NavLink key={item.to} to={item.to}>
+      <NavLink key={item.to} to={item.to} className={() => (item.to === best ? 'active' : '')}>
         {t(item.label)}
         {item.to === '/compare' && compareCount > 0 && <span className="count">{compareCount}</span>}
       </NavLink>
@@ -127,13 +123,16 @@ export function Layout() {
             <GlassButton className="lang-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
               {t('nav.language')}
             </GlassButton>
-            <NavLink to={doctor ? '/doctor' : profile ? '/profile' : '/login'} className="profile-link hide-phone">
-              {doctor ? doctor.name : profile ? profile.name : t('personal.auth.signInLink')}
-            </NavLink>
-            {/* Emergency stays one tap away on every screen size. */}
-            <NavLink to="/emergency" className="emergency-link">
-              <span aria-hidden="true">✚</span> {t('nav.emergency')}
-            </NavLink>
+            {/* The rarely used pages (and profile), top right. */}
+            <GlassButton
+              className={`more-btn ${menuOpen || inMore ? 'on' : ''}`}
+              aria-expanded={menuOpen}
+              aria-controls="more-sheet"
+              aria-label={t('nav.more')}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <Icon name="menu" size={20} />
+            </GlassButton>
           </div>
         </div>
       </header>
@@ -144,13 +143,18 @@ export function Layout() {
       <footer className="footer detail">{t('footer.disclaimer')}</footer>
 
       {/* Phone: floating glass tab bar with a sliding lens + "More" sheet */}
-      <GlassTabs className="tabbar" label={t('nav.main')} routeKey={`${location.pathname}|${menuOpen}`}>
+      <GlassTabs
+        className="tabbar"
+        key={TABS.length}
+        label={t('nav.main')}
+        routeKey={`${location.pathname}|${menuOpen}`}
+      >
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             end={tab.end}
-            className={({ isActive }) => (isActive && !menuOpen ? 'active' : '')}
+            className={() => (tab.to === best && !menuOpen && !inMore ? 'active' : '')}
           >
             <span className="tab-icon">
               <Icon name={tab.icon} size={22} />
@@ -158,18 +162,6 @@ export function Layout() {
             <span className="tab-label">{t(tab.label)}</span>
           </NavLink>
         ))}
-        <button
-          type="button"
-          className={menuOpen || inMore ? 'active' : ''}
-          aria-expanded={menuOpen}
-          aria-controls="more-sheet"
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          <span className="tab-icon">
-            <Icon name="menu" size={22} />
-          </span>
-          <span className="tab-label">{t('nav.more')}</span>
-        </button>
       </GlassTabs>
       {menuOpen && (
         <>

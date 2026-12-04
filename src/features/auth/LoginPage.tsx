@@ -7,6 +7,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { localizeMessage } from '@/i18n/serviceMessages';
 import { services } from '@/services/container';
 import { AuthError } from '@/services/authService';
+import type { Gender } from '@/domain/types';
+import { Choices } from '@/components/Choices';
 
 type Mode = 'choose' | 'signin' | 'create';
 
@@ -176,6 +178,9 @@ function SignInForm() {
                 <code>
                   {localDigits(a.phone, language)} · {a.password}
                 </code>
+                <span className="muted">
+                  {t('personal.auth.demoCode', { code: localDigits(a.accessCode, language) })}
+                </span>
               </button>
             );
           })}
@@ -186,7 +191,9 @@ function SignInForm() {
           {DEMO_DOCTORS.map((d) => (
             <button key={d.phone} type="button" className="demo-item doctor" onClick={() => fill(d.phone, d.password)}>
               <strong>{d.name}</strong>
-              <span className="muted">{d.specialty[language]}</span>
+              <span className="muted">
+                {d.specialty[language]} · {t('personal.auth.demoPatients', { list: d.patients[language] })}
+              </span>
               <code>
                 {localDigits(d.phone, language)} · {d.password}
               </code>
@@ -216,6 +223,7 @@ function CreateForm() {
   const { register } = useProfile();
   const navigate = useNavigate();
   const [name, setName] = useState('');
+  const [gender, setGender] = useState<Gender>('female');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
@@ -224,7 +232,7 @@ function CreateForm() {
     e.preventDefault();
     setError(undefined);
     try {
-      await register({ name, phone, password });
+      await register({ name, phone, password, gender });
       navigate('/profile', { replace: true }); // add blood group, allergies etc.
     } catch (err) {
       setError(errorText(err));
@@ -237,6 +245,12 @@ function CreateForm() {
         <span>{t('personal.profile.fullName')}</span>
         <input value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} required />
       </label>
+      <Choices
+        legend={t('gender.label')}
+        value={gender}
+        options={(['female', 'male', 'other'] as const).map((g) => ({ value: g, label: t(`gender.${g}`) }))}
+        onChange={setGender}
+      />
       <label className="field">
         <span>{t('personal.profile.mobile')}</span>
         <input

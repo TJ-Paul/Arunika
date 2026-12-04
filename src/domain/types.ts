@@ -178,10 +178,14 @@ export interface DiagnosticCenter extends ProviderBase {
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
+/** Used to show only what applies (e.g. pregnancy tracking is for women). */
+export type Gender = 'female' | 'male' | 'other';
+
 export interface PatientProfile {
   id: ID;
   name: string;
   phone: string;
+  gender?: Gender;
   // Optional health details, shown on the printable health card.
   dob?: string;
   bloodGroup?: BloodGroup;

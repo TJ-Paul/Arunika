@@ -1,3 +1,4 @@
+import { ConfirmButton } from '@/components/Undo';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card, EmptyState, PageHeader, SelectField, TextField } from '@/components/ui';
@@ -41,7 +42,7 @@ const bpText = (sys: number | undefined, dia: number | undefined, language: Lang
 /** Week-by-week tracker: schedule, checkup log and warning flags. */
 export function PregnancyPage() {
   const { t, language } = useLanguage();
-  const { record, error, run } = useMaternalRecord();
+  const { record, error, run, remove } = useMaternalRecord();
   if (!record) return <p className="muted">{t('common.loading')}</p>;
 
   const pregnancy = services.maternal.activePregnancy(record);
@@ -73,7 +74,7 @@ export function PregnancyPage() {
               ? t('maternal.daysToGoPlain', { n: age.daysToDue })
               : t('maternal.daysPastDuePlain', { n: -age.daysToDue }),
         })}
-        actions={<Link to="/mother">{t('maternal.backToHub')}</Link>}
+        actions={<Link to="/mother">← {t('home.pregnancy.title')}</Link>}
       />
 
       {bpLevel && BP_NOTE[bpLevel] && (
@@ -145,7 +146,7 @@ export function PregnancyPage() {
           </thead>
           <tbody>
             {visits.map((v) => (
-              <VisitRow key={v.id} visit={v} onRemove={() => run((id) => services.maternal.removeVisit(id, v.id))} />
+              <VisitRow key={v.id} visit={v} onRemove={() => remove((id) => services.maternal.removeVisit(id, v.id))} />
             ))}
           </tbody>
         </table>
@@ -181,9 +182,7 @@ function VisitRow({ visit: v, onRemove }: { visit: CareVisit; onRemove: () => vo
       </td>
       <td>{v.notes}</td>
       <td>
-        <button type="button" className="link" onClick={onRemove}>
-          {t('maternal.remove')}
-        </button>
+        <ConfirmButton onConfirm={onRemove}>{t('maternal.remove')}</ConfirmButton>
       </td>
     </tr>
   );
@@ -305,7 +304,7 @@ function BirthForm({
       date,
       baby: name.trim() && sex ? { name, sex: sex as Sex, birthWeightKg: num(weight) } : undefined,
     });
-    if (ok) navigate('/mother');
+    if (ok) navigate('/baby');
   };
 
   return (

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { DemoDoctor } from '@/data/seed/demoAccounts';
-import type { PatientProfile } from '@/domain/types';
+import type { Gender, PatientProfile } from '@/domain/types';
 import { services } from '@/services/container';
 
 /**
@@ -18,7 +18,7 @@ interface ProfileState {
   login: (phone: string, password: string) => Promise<'patient' | 'doctor'>;
   logout: () => Promise<void>;
   /** Creates a patient account on this device (demo) and signs in. Throws AuthError. */
-  register: (input: { name: string; phone: string; password: string }) => Promise<void>;
+  register: (input: { name: string; phone: string; password: string; gender?: Gender }) => Promise<void>;
   /** Browsing without an account. */
   guest: boolean;
   continueAsGuest: () => Promise<void>;
@@ -63,7 +63,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     return session.role;
   };
 
-  const register = async (input: { name: string; phone: string; password: string }) => {
+  const register = async (input: { name: string; phone: string; password: string; gender?: Gender }) => {
     await services.auth.register(input);
     setProfile(await services.profile.getCurrent());
     setDoctor(undefined);

@@ -4,7 +4,15 @@
  * service only loads, validates and saves.
  */
 import { dueDateFromLmp } from '@/domain/maternal/pregnancy';
-import type { CareVisit, Child, GrowthEntry, MaternalRecord, Pregnancy } from '@/domain/maternal/types';
+import { isTime } from '@/domain/health/meds';
+import type {
+  CareVisit,
+  Child,
+  ChildMedication,
+  GrowthEntry,
+  MaternalRecord,
+  Pregnancy,
+} from '@/domain/maternal/types';
 import type { ID } from '@/domain/types';
 import { daysBetween, today, type ISODate } from '@/lib/dates';
 import { newId } from '@/lib/id';
@@ -26,6 +34,11 @@ export function createMaternalService(repo: MaternalRepository) {
 
   return {
     load: (patientId: ID) => repo.load(patientId),
+    /** Puts back an earlier copy of the record (used by Undo). */
+    async restore(patientId: ID, record: MaternalRecord) {
+      await repo.save(patientId, record);
+      return record;
+    },
 
     /** The pregnancy currently being tracked (not yet ended), if any. */
     activePregnancy: (r: MaternalRecord) => r.pregnancies.find((p) => !p.endedOn),
@@ -104,6 +117,38 @@ export function createMaternalService(repo: MaternalRepository) {
         };
       });
     },
+
+    // ---------- Baby's medicines ----------
+
+    addChildMed(patientId: ID, med: Omit<ChildMedication, 'id' | 'times'> & { times: string[] }) {
+      if (!med.name.trim()) fail('Please enter the medicine name.');
+      const times = [...new Set(med.times.map((x) => x.trim()).filter(isTime))].sort();
+      if (times.length === 0) fail('Add at least one time, like 08:00.');
+      if (med.endOn && med.endOn < med.startOn) fail('The end date can’t be before the start date.');
+      return update(patientId, (r) => ({
+        ...r,
+        childMeds: [...r.childMeds, { ...med, name: med.name.trim(), times, id: newId('cmed') }],
+      }));
+    },
+
+    removeChildMed: (patientId: ID, id: ID) =>
+      update(patientId, (r) => ({
+        ...r,
+        childMeds: r.childMeds.filter((m) => m.id !== id),
+        childDosesTaken: r.childDosesTaken.filter((d) => d.medicationId !== id),
+      })),
+
+    toggleChildDose: (patientId: ID, medicationId: ID, date: ISODate, time: string) =>
+      update(patientId, (r) => {
+        const match = (d: { medicationId: ID; date: ISODate; time: string }) =>
+          d.medicationId === medicationId && d.date === date && d.time === time;
+        return {
+          ...r,
+          childDosesTaken: r.childDosesTaken.some(match)
+            ? r.childDosesTaken.filter((d) => !match(d))
+            : [...r.childDosesTaken, { medicationId, date, time }],
+        };
+      }),
 
     unmarkDose: (patientId: ID, childId: ID, doseId: string) =>
       update(patientId, (r) => ({

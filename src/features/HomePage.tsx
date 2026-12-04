@@ -1,4 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { TIPS } from '@/domain/health/content';
+import { useProfile } from '@/app/ProfileContext';
+import { useAppLayout } from '@/app/appLayout';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiquidGlass } from '@/components/glass/useLiquidGlass';
 import { Icon, type IconName } from '@/components/icons';
@@ -11,35 +14,12 @@ import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { today } from '@/lib/dates';
 import { services } from '@/services/container';
+import { FamilyMissedAlert } from './family/FamilyMissedAlert';
 import { HeroNetwork } from './home/HeroNetwork';
 import { babySizeAt } from './maternal/babySize';
 import { useMaternalRecord } from './maternal/useMaternalRecord';
 
-/**
- * Bento grid of every service. `size` controls the tile footprint on wider
- * screens; `tone` picks its liquid gradient. Mother & Baby is one key service
- * among many, not the theme of the whole app.
- */
-const SERVICES: { to: string; key: string; icon: IconName; size: 'xl' | 'wide' | 'sm'; tone: string }[] = [
-  { to: '/health', key: 'health', icon: 'heart', size: 'wide', tone: 'violet' },
-  { to: '/nearby', key: 'nearby', icon: 'pin', size: 'wide', tone: 'teal' },
-  { to: '/emergency', key: 'emergency', icon: 'emergency', size: 'wide', tone: 'red' },
-  { to: '/hospitals', key: 'hospitals', icon: 'hospital', size: 'sm', tone: 'aqua' },
-  { to: '/doctors', key: 'doctors', icon: 'doctor', size: 'sm', tone: 'violet' },
-  { to: '/mother', key: 'mother', icon: 'mother', size: 'wide', tone: 'coral' },
-  { to: '/diagnostics', key: 'diagnostics', icon: 'lab', size: 'sm', tone: 'sky' },
-  { to: '/availability', key: 'availability', icon: 'clock', size: 'sm', tone: 'gold' },
-  { to: '/appointments', key: 'appointments', icon: 'calendar', size: 'sm', tone: 'aqua' },
-  { to: '/compare', key: 'compare', icon: 'compare', size: 'sm', tone: 'violet' },
-  { to: '/health-card', key: 'healthCard', icon: 'card', size: 'sm', tone: 'ink' },
-];
-
-const QUICK: { to: string; label: MessageKey }[] = [
-  { to: '/hospitals', label: 'nav.hospitals' },
-  { to: '/doctors', label: 'nav.doctors' },
-  { to: '/diagnostics', label: 'nav.diagnostics' },
-  { to: '/nearby', label: 'nav.tabNearby' },
-];
+export type Tile = { to: string; key: string; icon: IconName; size: 'xl' | 'wide' | 'sm'; tone: string };
 
 export function HomePage() {
   const { t } = useLanguage();
@@ -47,6 +27,7 @@ export function HomePage() {
   const { profile } = useMaternalRecord();
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLFormElement>(null);
+  const appLayout = useAppLayout();
   useLiquidGlass(searchRef, { bezel: 18, strength: 26 });
   const greeting = profile ? t('home.greetingNamed').replace('{name}', profile.name.split(' ')[0]) : t('home.greeting');
 
@@ -84,14 +65,12 @@ export function HomePage() {
             />
             <button type="submit">{t('home.searchCta')}</button>
           </form>
-
-          <nav className="hero-quick" aria-label={t('home.quick')}>
-            {QUICK.map((q) => (
-              <Link key={q.to} to={q.to}>
-                {t(q.label)}
-              </Link>
-            ))}
-          </nav>
+          <div className="home-quick">
+            <Link to="/emergency" className="emergency-big">
+              <span aria-hidden="true">✚</span> {t('nav.emergency')}
+            </Link>
+            <QuickTip />
+          </div>
         </div>
         <div className="hero-art">
           <HeroNetwork />
@@ -99,18 +78,21 @@ export function HomePage() {
         </div>
       </section>
 
+      <FamilyMissedAlert />
+
       <h2 className="section-title">{t('home.services')}</h2>
       <div className="bento">
-        {SERVICES.map((s) => (
-          <Link key={s.to} to={s.to} className={`bento-tile size-${s.size} tone-${s.tone}`}>
+        {appLayout.home.map((s) => (
+          <Link key={s.to} to={s.to} className={`bento-tile size-sm tone-${s.tone}`}>
             <span className="orb">
-              <Icon name={s.icon} size={s.size === 'xl' ? 34 : 26} />
+              <Icon name={s.icon} size={26} />
             </span>
             <span className="bento-copy">
-              <h3>{t(`home.${s.key}.title` as MessageKey)}</h3>
+              <h3>{t(s.label)}</h3>
               <p className="detail">{t(`home.${s.key}.text` as MessageKey)}</p>
             </span>
-            {s.key === 'mother' && <MotherGlance />}
+            {s.key === 'pregnancy' && <PregnancyGlance />}
+            {s.key === 'baby' && <BabyGlance />}
           </Link>
         ))}
       </div>
@@ -118,11 +100,8 @@ export function HomePage() {
   );
 }
 
-/**
- * Inside the Mother & Baby tile: a small live glance (pregnancy week ring or
- * vaccines due) when the user has data — the reason to come back weekly.
- */
-function MotherGlance() {
+/** Inside the Pregnancy tile: week ring and days to go, when a pregnancy is tracked. */
+function PregnancyGlance() {
   const { t, language } = useLanguage();
   const { record } = useMaternalRecord();
   const n = (v: number) => localDigits(v, language);
@@ -145,7 +124,15 @@ function MotherGlance() {
       </span>
     );
   }
+  return null;
+}
 
+/** Inside the Baby care tile: first child's age and vaccines due. */
+function BabyGlance() {
+  const { t, language } = useLanguage();
+  const { record } = useMaternalRecord();
+  const n = (v: number) => localDigits(v, language);
+  if (!record) return null;
   const child = record.children[0];
   if (!child) return null;
   const due = vaccineSchedule(
@@ -161,5 +148,49 @@ function MotherGlance() {
         <em>{due > 0 ? t('home.vaccinesDue').replace('{n}', n(due)) : t('home.vaccinesOk')}</em>
       </span>
     </span>
+  );
+}
+
+/** One health tip on home; moves to the next every 15 seconds. */
+function QuickTip() {
+  const { t, language } = useLanguage();
+  const [i, setI] = useState(() => Math.floor(Math.random() * TIPS.length));
+  useEffect(() => {
+    const id = window.setInterval(() => setI((n) => (n + 1) % TIPS.length), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+  const { profile } = useProfile();
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => {
+    if (profile) void services.health.load(profile.id).then((r) => setSaved(r.savedTips));
+  }, [profile?.id]);
+  const tip = TIPS[i];
+  const isSaved = saved.includes(tip.id);
+  const toggle = async () => {
+    if (!profile) return;
+    const r = await services.health.toggleSavedTip(profile.id, tip.id);
+    setSaved(r.savedTips);
+  };
+  return (
+    <div className="card quick-tip" aria-live="polite">
+      <div className="quick-tip-head">
+        <span className="tag">💡 {t(`health.topic.${tip.topic}` as MessageKey)}</span>
+        {profile && (
+          <button
+            type="button"
+            className={`tip-star ${isSaved ? 'on' : ''}`}
+            aria-pressed={isSaved}
+            aria-label={t(isSaved ? 'home.tipSaved' : 'home.saveTip')}
+            title={t(isSaved ? 'home.tipSaved' : 'home.saveTip')}
+            onClick={toggle}
+          >
+            {isSaved ? '★' : '☆'}
+          </button>
+        )}
+      </div>
+      <p key={tip.id} className="quick-tip-text">
+        {language === 'bn' ? tip.text.bn : tip.text.en}
+      </p>
+    </div>
   );
 }

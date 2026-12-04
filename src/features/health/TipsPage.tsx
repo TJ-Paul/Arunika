@@ -1,4 +1,4 @@
-import { EmptyState, PageHeader } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { TIPS, type Tip } from '@/domain/health/content';
 import type { MessageKey } from '@/i18n/en';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -20,7 +20,7 @@ export function TipCard({ tip, saved, onToggle }: { tip: Tip; saved: boolean; on
   );
 }
 
-/** All tips, saved ones first. */
+/** The tips the person saved (from the tip card on Home). */
 export function TipsPage() {
   const { t } = useLanguage();
   const { profile, record, run } = useHealthRecord();
@@ -32,7 +32,6 @@ export function TipsPage() {
 
   return (
     <>
-      <PageHeader title={t('health.tips.title')} subtitle={t('health.tips.subtitle')} />
       <Section title={t('health.tips.saved')}>
         {saved.length === 0 ? (
           <EmptyState message={t('health.tips.noSaved')} />
@@ -43,13 +42,6 @@ export function TipsPage() {
             ))}
           </div>
         )}
-      </Section>
-      <Section title={t('health.tips.all')}>
-        <div className="grid-3">
-          {TIPS.filter((tip) => !record.savedTips.includes(tip.id)).map((tip) => (
-            <TipCard key={tip.id} tip={tip} saved={false} onToggle={() => toggle(tip.id)} />
-          ))}
-        </div>
       </Section>
     </>
   );

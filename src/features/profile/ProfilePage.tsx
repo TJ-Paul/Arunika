@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
 import { PageHeader, SelectField, TextField } from '@/components/ui';
-import { BLOOD_GROUPS, type BloodGroup, type PatientProfile } from '@/domain/types';
+import { BLOOD_GROUPS, type BloodGroup, type Gender, type PatientProfile } from '@/domain/types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { newId } from '@/lib/id';
 
@@ -52,6 +52,7 @@ function ProfileForm({ profile }: { profile: PatientProfile }) {
   const [name, setName] = useState(profile?.name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [dob, setDob] = useState(profile?.dob ?? '');
+  const [gender, setGender] = useState<string>(profile?.gender ?? '');
   const [bloodGroup, setBloodGroup] = useState<string>(profile?.bloodGroup ?? '');
   const [allergies, setAllergies] = useState(profile?.allergies ?? '');
   const [conditions, setConditions] = useState(profile?.conditions ?? '');
@@ -73,6 +74,7 @@ function ProfileForm({ profile }: { profile: PatientProfile }) {
       name: name.trim(),
       phone: cleanPhone(phone),
       dob: opt(dob),
+      gender: (gender || undefined) as Gender | undefined,
       bloodGroup: (bloodGroup || undefined) as BloodGroup | undefined,
       allergies: opt(allergies),
       conditions: opt(conditions),
@@ -90,14 +92,13 @@ function ProfileForm({ profile }: { profile: PatientProfile }) {
         subtitle={t('personal.profile.subtitle')}
         actions={
           <>
-            <Link to="/health-card">{t('personal.profile.viewCard')}</Link>
             <button type="button" className="secondary" onClick={() => logout().then(() => navigate('/login'))}>
               {t('personal.auth.signOut')}
             </button>
           </>
         }
       />
-      <form className="form card" onSubmit={submit}>
+      <form className="form card profile-form" onSubmit={submit}>
         <h3>{t('personal.profile.basic')}</h3>
         <TextField label={t('personal.profile.fullName')} value={name} onChange={setName} required />
         <TextField
@@ -107,6 +108,13 @@ function ProfileForm({ profile }: { profile: PatientProfile }) {
           placeholder={t('personal.profile.phoneHint')}
           type="tel"
           required
+        />
+        <SelectField
+          label={t('gender.label')}
+          value={gender}
+          placeholder={t('gender.choose')}
+          options={(['female', 'male', 'other'] as const).map((g) => ({ value: g, label: t(`gender.${g}`) }))}
+          onChange={setGender}
         />
         <TextField label={t('personal.profile.dob')} type="date" value={dob} onChange={setDob} />
 

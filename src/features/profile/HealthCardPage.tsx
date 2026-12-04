@@ -1,3 +1,4 @@
+import { GlassTabs } from '@/components/glass/Glass';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProfile } from '@/app/ProfileContext';
@@ -24,32 +25,41 @@ export function HealthCardPage() {
   const { profile } = useProfile();
   const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
-  const data = useAsync(
-    async () =>
-      profile
-        ? Promise.all([services.maternal.load(profile.id), services.health.load(profile.id)])
-        : undefined,
+  const [who, setWho] = useState<string>();
+  const family = useAsync(
+    async () => (profile ? (await services.family.list(profile.id)).filter((m) => m.link.status === 'accepted') : []),
     [profile?.id],
   );
+  const member = family.data?.find((m) => m.otherId === who);
+  const data = useAsync(async () => {
+    if (!profile) return undefined;
+    if (member) {
+      const r = await services.family.records(profile.id, member.otherId);
+      return [r.maternal, r.health] as const;
+    }
+    return Promise.all([services.maternal.load(profile.id), services.health.load(profile.id)]);
+  }, [profile?.id, member?.otherId]);
 
   if (!profile) {
     return <EmptyState message={t('personal.card.needProfile')} />;
   }
 
+  const person = member?.profile ?? profile;
+  const isMe = !member;
   const [maternal, health] = data.data ?? [];
   const pregnancy = maternal && services.maternal.activePregnancy(maternal);
-  const age = profile.dob ? Math.floor(daysBetween(profile.dob, today()) / 365.25) : undefined;
+  const age = person.dob ? Math.floor(daysBetween(person.dob, today()) / 365.25) : undefined;
   const day = today();
 
   const allergies = health?.allergies.length
     ? health.allergies.map((a) => `${a.substance} (${t(`health.sev.${a.severity}` as MessageKey)})`).join(', ')
-    : profile.allergies;
+    : person.allergies;
   const severe = health?.allergies.filter((a) => a.severity === 'severe') ?? [];
-  const conditions = health?.conditions.length ? health.conditions.map((c) => c.name).join(', ') : profile.conditions;
+  const conditions = health?.conditions.length ? health.conditions.map((c) => c.name).join(', ') : person.conditions;
   const activeMeds = health?.medications.filter((m) => isActiveOn(m, day)) ?? [];
   const medicines = activeMeds.length
     ? activeMeds.map((m) => [m.name, m.dose, m.times.join('/')].filter(Boolean).join(' ')).join(', ')
-    : profile.medications;
+    : person.medications;
   const latest = health ? latestMeasurements(health.measurements) : {};
   const body = [
     latest.weightKg && `${latest.weightKg} kg`,
@@ -69,7 +79,7 @@ export function HealthCardPage() {
       week: gestationalAge(pregnancy.edd, today()).weeks,
       date: formatDate(pregnancy.edd),
     }) + (pregnancy.riskNotes ? ` · ${pregnancy.riskNotes}` : '');
-  const contact = profile.emergencyContact && `${profile.emergencyContact.name} · ${profile.emergencyContact.phone}`;
+  const contact = person.emergencyContact && `${person.emergencyContact.name} · ${person.emergencyContact.phone}`;
 
   const rows: [string, string | undefined][] = [
     [t('personal.profile.allergies'), allergies],
@@ -92,9 +102,9 @@ export function HealthCardPage() {
   /** Plain-text version for the share sheet / clipboard. */
   const asText = () =>
     [
-      t('health.card.shareTitle', { name: profile.name }),
-      [profile.phone, age !== undefined && t('personal.card.age', { n: age })].filter(Boolean).join(' · '),
-      `${t('personal.profile.bloodGroup')}: ${profile.bloodGroup ?? t('personal.card.unknown')}`,
+      t('health.card.shareTitle', { name: person.name }),
+      [person.phone, age !== undefined && t('personal.card.age', { n: age })].filter(Boolean).join(' · '),
+      `${t('personal.profile.bloodGroup')}: ${person.bloodGroup ?? t('personal.card.unknown')}`,
       ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
       `— Arunika · ${formatDate(day)}`,
     ].join('\n');
@@ -103,7 +113,7 @@ export function HealthCardPage() {
     const text = asText();
     try {
       if (navigator.share) {
-        await navigator.share({ title: t('health.card.shareTitle', { name: profile.name }), text });
+        await navigator.share({ title: t('health.card.shareTitle', { name: person.name }), text });
         return;
       }
     } catch (e) {
@@ -125,7 +135,7 @@ export function HealthCardPage() {
         subtitle={t('personal.card.subtitle')}
         actions={
           <>
-            <Link to="/health/records">{t('personal.card.edit')}</Link>
+            {isMe && <Link to="/health/records">{t('personal.card.edit')}</Link>}
             <button type="button" onClick={share}>
               ↗ {t('health.card.share')}
             </button>
@@ -140,6 +150,23 @@ export function HealthCardPage() {
           </>
         }
       />
+      {(family.data?.length ?? 0) > 0 && (
+        <GlassTabs className="card-who" label={t('personal.card.whose')} routeKey={who ?? 'me'}>
+          <button type="button" className={isMe ? 'active' : ''} onClick={() => setWho(undefined)}>
+            {t('personal.card.me')}
+          </button>
+          {family.data!.map((m) => (
+            <button
+              key={m.otherId}
+              type="button"
+              className={who === m.otherId ? 'active' : ''}
+              onClick={() => setWho(m.otherId)}
+            >
+              {m.profile.name}
+            </button>
+          ))}
+        </GlassTabs>
+      )}
       {copied && (
         <p className="success" role="status">
           {t('health.card.copied')}
@@ -150,15 +177,15 @@ export function HealthCardPage() {
           <span className="brand">{t('personal.card.brand')}</span>
           <span>{t('personal.card.heading')}</span>
         </header>
-        <h2>{profile.name}</h2>
+        <h2>{person.name}</h2>
         <p className="muted">
-          {profile.phone}
+          {person.phone}
           {age !== undefined && ` · ${t('personal.card.age', { n: age })}`}
-          {profile.dob && ` · ${t('personal.card.born', { date: formatDate(profile.dob) })}`}
+          {person.dob && ` · ${t('personal.card.born', { date: formatDate(person.dob) })}`}
         </p>
         <div className="hc-blood">
           <span>{t('personal.profile.bloodGroup')}</span>
-          <strong>{profile.bloodGroup ?? t('personal.card.unknown')}</strong>
+          <strong>{person.bloodGroup ?? t('personal.card.unknown')}</strong>
         </div>
         {severe.length > 0 && (
           <p className="hc-severe">

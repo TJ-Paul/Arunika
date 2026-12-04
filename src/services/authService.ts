@@ -6,7 +6,7 @@
  * account. Everything stays on this device. No real security — prototype only.
  */
 import { DEMO_DOCTORS, DEMO_PATIENT_ACCOUNTS, type DemoDoctor } from '@/data/seed/demoAccounts';
-import type { ID, PatientProfile } from '@/domain/types';
+import type { Gender, ID, PatientProfile } from '@/domain/types';
 import { newId } from '@/lib/id';
 import type { ProfileRepository } from './repositories/contracts';
 import type { KeyValueStore } from './repositories/local/storage';
@@ -58,6 +58,17 @@ export function createAuthService(deps: {
 
     doctor: (id: ID): DemoDoctor | undefined => DEMO_DOCTORS.find((d) => d.id === id),
 
+    /** Every patient account on this device (demo + created here). */
+    patients: (): PatientProfile[] => [...deps.samplePatients(), ...accounts().map((a) => a.profile)],
+
+    /** A patient account by mobile number (used to connect family). */
+    patientByPhone(phone: string): PatientProfile | undefined {
+      const p = normalise(phone);
+      const demo = DEMO_PATIENT_ACCOUNTS.find((a) => a.phone === p);
+      if (demo) return deps.samplePatients().find((s) => s.id === demo.patientId);
+      return accounts().find((a) => a.phone === p)?.profile;
+    },
+
     /** Signs in a demo patient or doctor. Same error for a wrong number or password. */
     async login(phone: string, password: string): Promise<{ role: 'patient' | 'doctor' }> {
       const p = normalise(phone);
@@ -80,13 +91,13 @@ export function createAuthService(deps: {
     },
 
     /** Creates a patient account on this device and signs in. */
-    async register(input: { name: string; phone: string; password: string }) {
+    async register(input: { name: string; phone: string; password: string; gender?: Gender }) {
       const phone = normalise(input.phone);
       if (input.name.trim().length < 2) throw new AuthError('Please enter your name.');
       if (!/^01[3-9]\d{8}$/.test(phone)) throw new AuthError('Enter a valid Bangladeshi mobile number.');
       if (input.password.length < 4) throw new AuthError('Use a password of at least 4 characters.');
       if (taken(phone)) throw new AuthError('An account with this mobile number already exists. Sign in instead.');
-      const profile: PatientProfile = { id: newId('pt'), name: input.name.trim(), phone };
+      const profile: PatientProfile = { id: newId('pt'), name: input.name.trim(), phone, gender: input.gender };
       deps.store.write(ACCOUNTS_KEY, [...accounts(), { phone, password: input.password, profile }]);
       return signInPatient(profile);
     },

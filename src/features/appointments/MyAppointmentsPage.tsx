@@ -1,3 +1,4 @@
+import { ConfirmButton } from '@/components/Undo';
 import { Link, useLocation } from 'react-router-dom';
 import { useLookups } from '@/app/LookupsContext';
 import { useProfile } from '@/app/ProfileContext';
@@ -30,7 +31,6 @@ export function MyAppointmentsPage() {
   }
 
   const cancel = async (id: string) => {
-    if (!window.confirm(t('personal.appts.confirmCancel'))) return;
     await services.appointments.cancel(id);
     state.reload();
   };
@@ -95,9 +95,9 @@ function AppointmentCard(props: { appointment: Appointment; doctor?: Doctor; onC
       <p className="muted">{hospital(a.hospitalId)?.name}</p>
       {a.reason && <p>{t('personal.appts.reason', { reason: a.reason })}</p>}
       {onCancel && (
-        <button type="button" className="secondary" onClick={onCancel}>
+        <ConfirmButton className="secondary" onConfirm={onCancel}>
           {t('personal.appts.cancel')}
-        </button>
+        </ConfirmButton>
       )}
     </Card>
   );

@@ -49,3 +49,11 @@ export function timesFromNotation(notation: string): string[] | undefined {
   const slots = ['08:00', '14:00', '21:00'];
   return slots.filter((_, i) => Number(parts[i]) > 0);
 }
+
+/** "14:05" for a Date, to compare with dose times. */
+export const clockTime = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/** Today's doses whose time has passed and that are not ticked yet. */
+export function missedDoses(day: ISODate, now: string, meds: Medication[], taken: DoseTaken[]): ScheduledDose[] {
+  return dosesFor(day, meds, taken).filter((d) => !d.taken && d.time <= now);
+}

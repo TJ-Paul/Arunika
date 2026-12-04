@@ -3,25 +3,36 @@
  * every feature has data on first open, and lets the user switch between
  * them or reset them to fresh dates. Prototype only: goes away with real accounts.
  */
-import { buildSamplePatients } from '@/data/seed/samplePatients';
+import { buildSampleFamily, buildSamplePatients } from '@/data/seed/samplePatients';
 import type { ID } from '@/domain/types';
 import { today } from '@/lib/dates';
-import type { HealthRepository, MaternalRepository, ProfileRepository } from './repositories/contracts';
+import type {
+  FamilyRepository,
+  HealthRepository,
+  MaternalRepository,
+  ProfileRepository,
+} from './repositories/contracts';
 import type { KeyValueStore } from './repositories/local/storage';
 
-const SEEDED_KEY = 'samples:v1';
+/** Bump when the sample data gains new parts, so existing devices get them. */
+const SEEDED_KEY = 'samples:v7';
 
 export function createSampleDataService(deps: {
   store: KeyValueStore;
   profiles: ProfileRepository;
   health: HealthRepository;
   maternal: MaternalRepository;
+  family: FamilyRepository;
 }) {
   async function writeAll() {
     for (const p of buildSamplePatients(today())) {
       await deps.health.save(p.profile.id, p.health);
       await deps.maternal.save(p.profile.id, p.maternal);
     }
+    // Sample family links replace older sample links; the user's own links stay.
+    const sample = buildSampleFamily();
+    const own = (await deps.family.list()).filter((l) => !l.id.startsWith('fam_sample_'));
+    await deps.family.saveAll([...sample, ...own]);
     deps.store.write(SEEDED_KEY, today());
   }
 

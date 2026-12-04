@@ -9,6 +9,8 @@ import {
   type Allergy,
   type Condition,
   type ExerciseEntry,
+  type FitnessPlan,
+  type MealSlot,
   type FoodEntry,
   type HealthRecord,
   type MedicalVisit,
@@ -45,6 +47,11 @@ export function createHealthService(repo: HealthRepository) {
 
   return {
     load: (patientId: ID) => repo.load(patientId),
+    /** Puts back an earlier copy of the record (used by Undo). */
+    async restore(patientId: ID, record: HealthRecord) {
+      await repo.save(patientId, record);
+      return record;
+    },
 
     /** One-time copy of the profile's free-text allergies and conditions into the structured record. */
     importFromProfile(profile: PatientProfile) {
@@ -194,6 +201,77 @@ export function createHealthService(repo: HealthRepository) {
         ...r,
         savedTips: r.savedTips.includes(tipId) ? r.savedTips.filter((t) => t !== tipId) : [...r.savedTips, tipId],
       })),
+
+    // ---------- Fitness plan ----------
+
+    setFitnessPlan(patientId: ID, plan: Omit<FitnessPlan, 'startedOn'>) {
+      if (plan.daysPerWeek < 3 || plan.daysPerWeek > 6) fail('Choose 3 to 6 training days a week.');
+      if (plan.targetWeightKg !== undefined && !(plan.targetWeightKg > 25 && plan.targetWeightKg < 250))
+        fail('Please enter a weight in kg (e.g. 62.5).');
+      if (plan.routine?.some((x) => !x.name.trim())) fail('Please enter an exercise.');
+      if (plan.routine) {
+        plan = {
+          ...plan,
+          routine: plan.routine.map((x) => ({ ...x, name: x.name.trim().slice(0, 60), amount: x.amount.slice(0, 30) })),
+        };
+      }
+      return update(patientId, (r) => ({
+        ...r,
+        fitness: { ...r.fitness, ...plan, startedOn: r.fitness?.startedOn ?? today() },
+      }));
+    },
+
+    /** Saves the person's own meal plan; empty notes go back to the suggestions. */
+    setMealNotes(patientId: ID, notes: Partial<Record<MealSlot, string>>, source: 'nutritionist' | 'own') {
+      const clean = Object.fromEntries(
+        Object.entries(notes)
+          .map(([k, v]) => [k, (v ?? '').trim().slice(0, 300)])
+          .filter(([, v]) => v),
+      ) as Partial<Record<MealSlot, string>>;
+      return update(patientId, (r) => {
+        if (!r.fitness) fail('Set up a fitness plan first.');
+        const empty = Object.keys(clean).length === 0;
+        return { ...r, fitness: { ...r.fitness!, mealNotes: empty ? undefined : clean, mealSource: empty ? undefined : source } };
+      });
+    },
+
+    clearFitnessPlan: (patientId: ID) => update(patientId, (r) => ({ ...r, fitness: undefined })),
+
+    toggleWorkout: (patientId: ID, date: ISODate, itemId: string) =>
+      update(patientId, (r) => {
+        const done = r.workoutsDone ?? [];
+        const match = (w: { date: ISODate; itemId: string }) => w.date === date && w.itemId === itemId;
+        return {
+          ...r,
+          workoutsDone: done.some(match) ? done.filter((w) => !match(w)) : [...done, { date, itemId }],
+        };
+      }),
+
+    addWorkoutItem(patientId: ID, date: ISODate, name: string, amount: string) {
+      const n = name.trim().slice(0, 60);
+      if (!n) fail('Please enter an exercise.');
+      return update(patientId, (r) => {
+        const edits = r.workoutEdits ?? {};
+        const e = edits[date] ?? { added: [], removed: [] };
+        const item = { id: newId('wx'), name: n, amount: amount.trim().slice(0, 30) };
+        return { ...r, workoutEdits: { ...edits, [date]: { ...e, added: [...e.added, item] } } };
+      });
+    },
+
+    removeWorkoutItem: (patientId: ID, date: ISODate, itemId: string) =>
+      update(patientId, (r) => {
+        const edits = r.workoutEdits ?? {};
+        const e = edits[date] ?? { added: [], removed: [] };
+        const isAdded = e.added.some((a) => a.id === itemId);
+        const next = isAdded
+          ? { ...e, added: e.added.filter((a) => a.id !== itemId) }
+          : { ...e, removed: [...e.removed, itemId] };
+        return {
+          ...r,
+          workoutEdits: { ...edits, [date]: next },
+          workoutsDone: (r.workoutsDone ?? []).filter((w) => !(w.date === date && w.itemId === itemId)),
+        };
+      }),
 
     // ---------- Doctor access ----------
 

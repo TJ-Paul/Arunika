@@ -8,12 +8,15 @@ import { createAppointmentService } from './appointmentService';
 import { createAuthService } from './authService';
 import { createAvailabilityService } from './availabilityService';
 import { createDirectoryService } from './directoryService';
+import { createFamilyService } from './familyService';
+import { createHomeLayoutService } from './homeLayoutService';
 import { createHealthService } from './healthService';
 import { createMaternalService } from './maternalService';
 import { createSampleDataService } from './sampleDataService';
 import { createNearbyService } from './nearbyService';
 import { createNominatimPlaceSearch } from './placeSearchService';
 import { createLocalHealthRepository } from './repositories/local/localHealthRepository';
+import { createLocalFamilyRepository } from './repositories/local/localFamilyRepository';
 import { createLocalAppointmentRepository } from './repositories/local/localAppointmentRepository';
 import { createLocalMaternalRepository } from './repositories/local/localMaternalRepository';
 import { createLocalProfileRepository } from './repositories/local/localProfileRepository';
@@ -35,13 +38,30 @@ const healthRepo = createLocalHealthRepository(store);
 const maternal = createMaternalService(maternalRepo);
 const health = createHealthService(healthRepo);
 /** Prototype only: pre-loaded sample patients. */
-const samples = createSampleDataService({ store, profiles: profileRepo, health: healthRepo, maternal: maternalRepo });
+const familyRepo = createLocalFamilyRepository(store);
+const samples = createSampleDataService({
+  store,
+  profiles: profileRepo,
+  health: healthRepo,
+  maternal: maternalRepo,
+  family: familyRepo,
+});
 
 /** Prototype only: hard-coded demo sign-in (5 patients, 2 doctors). */
 const auth = createAuthService({
   store,
   profiles: profileRepo,
   samplePatients: () => samples.list().map((s) => s.profile),
+});
+
+/** Family connections between patient accounts on this device. */
+const family = createFamilyService({
+  repo: familyRepo,
+  health: healthRepo,
+  maternal: maternalRepo,
+  findByPhone: (phone) => auth.patientByPhone(phone),
+  // Device-created accounts first: their saved profile has the latest edits.
+  findById: (id) => [...auth.patients()].reverse().find((p) => p.id === id),
 });
 
 export const services = {
@@ -54,6 +74,8 @@ export const services = {
   health,
   samples,
   auth,
+  family,
+  homeLayout: createHomeLayoutService(store),
   profile: profileRepo,
 } as const;
 

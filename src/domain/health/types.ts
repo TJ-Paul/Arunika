@@ -144,6 +144,51 @@ export interface AccessEvent {
   action: 'viewed' | 'added-visit';
 }
 
+export type FitnessGoal = 'lose' | 'gain' | 'fit';
+export type ActivityLevel = 'low' | 'medium' | 'high';
+
+/** A personal fitness plan: goal, target weight and how many days a week to train. */
+export interface FitnessPlan {
+  goal: FitnessGoal;
+  targetWeightKg?: number;
+  activity: ActivityLevel;
+  /** Training days per week, 3–6. */
+  daysPerWeek: number;
+  startedOn: ISODate;
+  /** The person's own meal plan (e.g. from a nutritionist), per meal. A note, not tracking. */
+  mealNotes?: Partial<Record<MealSlot, string>>;
+  mealSource?: 'nutritionist' | 'own';
+  /** The person's own repeating exercises. */
+  routine?: RoutineItem[];
+  /** Show the app's suggested workout too (default true). */
+  suggested?: boolean;
+}
+
+export interface RoutineItem {
+  id: string;
+  name: string;
+  /** "20 min", "3 × 10", "15 reps". */
+  amount: string;
+  /** JS weekdays (0 = Sunday); empty = every day. */
+  days: number[];
+  startOn: ISODate;
+  /** Last day (inclusive); none = until stopped. */
+  endOn?: ISODate;
+}
+
+export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+export interface WorkoutEdit {
+  added: { id: string; name: string; amount: string }[];
+  removed: string[];
+}
+
+/** One ticked item of the day's workout. */
+export interface WorkoutDone {
+  date: ISODate;
+  itemId: string;
+}
+
 export interface HealthRecord {
   allergies: Allergy[];
   conditions: Condition[];
@@ -158,6 +203,10 @@ export interface HealthRecord {
   water: Record<ISODate, number>;
   moods: MoodEntry[];
   savedTips: string[];
+  fitness?: FitnessPlan;
+  workoutsDone: WorkoutDone[];
+  /** Per-day changes to the planned workout: exercises added or taken out. */
+  workoutEdits?: Record<ISODate, WorkoutEdit>;
   grants: AccessGrant[];
   accessLog: AccessEvent[];
   /** True once the free-text profile fields were copied in. */
@@ -177,6 +226,7 @@ export const EMPTY_HEALTH_RECORD: HealthRecord = {
   water: {},
   moods: [],
   savedTips: [],
+  workoutsDone: [],
   grants: [],
   accessLog: [],
 };

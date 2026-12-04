@@ -1,3 +1,4 @@
+import { ConfirmButton } from '@/components/Undo';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MAX_COMPARE, useCompare, type CompareKind } from '@/app/CompareContext';
 import { useLookups } from '@/app/LookupsContext';
@@ -69,9 +70,9 @@ export function ComparePage() {
         subtitle={t('directory.compare.subtitle', { n: MAX_COMPARE })}
         actions={
           ids.length > 0 && (
-            <button className="secondary" onClick={() => clear(active)}>
+            <ConfirmButton className="secondary" onConfirm={() => clear(active)}>
               {t('directory.compare.clear')}
-            </button>
+            </ConfirmButton>
           )
         }
       />

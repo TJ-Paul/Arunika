@@ -10,6 +10,7 @@
  */
 import { EMPTY_HEALTH_RECORD, type HealthRecord, type Mood } from '@/domain/health/types';
 import { EMPTY_MATERNAL_RECORD, type MaternalRecord } from '@/domain/maternal/types';
+import type { FamilyLink } from '@/domain/family/family';
 import type { PatientProfile } from '@/domain/types';
 import { addDays, type ISODate } from '@/lib/dates';
 
@@ -33,6 +34,13 @@ function takenDoses(today: ISODate, meds: { id: string; times: string[] }[], day
   return out;
 }
 
+const demoGrant = (code: string) => ({
+  code,
+  createdAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+  canAddVisit: true,
+});
+
 const moods = (today: ISODate, values: Mood[]) =>
   values.map((mood, i) => ({ date: addDays(today, i - values.length + 1), mood }));
 
@@ -47,18 +55,26 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
   const karim: SamplePatient = {
     profile: {
       id: 'pt_sample_karim',
+      gender: 'male',
       name: 'Abdul Karim',
       phone: '01700000001',
       dob: '1974-03-12',
       bloodGroup: 'B+',
       emergencyContact: { name: 'Salma Karim', phone: '01700000011' },
     },
-    summary: { en: '52 · diabetes, high BP, penicillin allergy', bn: '৫২ · ডায়াবেটিস, উচ্চ রক্তচাপ, পেনিসিলিন অ্যালার্জি' },
+    summary: {
+      en: '52 · diabetes, high BP · cares for his father Hamid',
+      bn: '৫২ · ডায়াবেটিস, উচ্চ রক্তচাপ · বাবা হামিদের দেখাশোনা করেন',
+    },
     maternal: EMPTY_MATERNAL_RECORD,
     health: {
       ...EMPTY_HEALTH_RECORD,
       importedFromProfile: true,
-      allergies: [{ id: 'alg_k1', substance: 'Penicillin', reaction: 'Swelling, breathing trouble', severity: 'severe' }],
+      // Demo doctor-access code, valid for 30 days after the samples load.
+      grants: [demoGrant('111111')],
+      allergies: [
+        { id: 'alg_k1', substance: 'Penicillin', reaction: 'Swelling, breathing trouble', severity: 'severe' },
+      ],
       conditions: [
         { id: 'cond_k1', name: 'Type 2 diabetes', since: '2019-06-01' },
         { id: 'cond_k2', name: 'High blood pressure', since: '2024-02-01' },
@@ -67,7 +83,7 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         {
           id: 'mv_k1',
           date: d(-95),
-          doctorName: 'Dr. Farhana Rahman',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'Dhaka Medical College Hospital',
           reason: 'Diabetes follow-up',
           diagnosis: 'Type 2 diabetes, HbA1c 7.8%',
@@ -79,7 +95,7 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         {
           id: 'mv_k2',
           date: d(-40),
-          doctorName: 'Dr. Mahbub Alam',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'Chamber, Dhanmondi',
           reason: 'Headache, high BP at home',
           diagnosis: 'Hypertension stage 1',
@@ -90,7 +106,7 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         {
           id: 'mv_k3',
           date: d(-12),
-          doctorName: 'Dr. Mahbub Alam',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'Chamber, Dhanmondi',
           reason: 'Sore throat and fever',
           diagnosis: 'Acute pharyngitis',
@@ -103,9 +119,30 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         },
       ],
       checkups: [
-        { id: 'chk_k1', title: 'Diabetes check (HbA1c)', intervalMonths: 3, specialtyId: 'endocrinology', lastDone: d(-100), startOn: d(-400) },
-        { id: 'chk_k2', title: 'Eye check-up', intervalMonths: 6, searchHint: 'eye', lastDone: d(-175), startOn: d(-400) },
-        { id: 'chk_k3', title: 'Blood pressure check', intervalMonths: 3, specialtyId: 'medicine', lastDone: d(-40), startOn: d(-200) },
+        {
+          id: 'chk_k1',
+          title: 'Diabetes check (HbA1c)',
+          intervalMonths: 3,
+          specialtyId: 'endocrinology',
+          lastDone: d(-100),
+          startOn: d(-400),
+        },
+        {
+          id: 'chk_k2',
+          title: 'Eye check-up',
+          intervalMonths: 6,
+          searchHint: 'eye',
+          lastDone: d(-175),
+          startOn: d(-400),
+        },
+        {
+          id: 'chk_k3',
+          title: 'Blood pressure check',
+          intervalMonths: 3,
+          specialtyId: 'medicine',
+          lastDone: d(-40),
+          startOn: d(-200),
+        },
       ],
       medications: karimMeds,
       dosesTaken: takenDoses(today, karimMeds, 7),
@@ -119,13 +156,21 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         { id: 'ex_k2', date: d(-1), kind: 'Morning walk', minutes: 35 },
       ],
       food: [
-        { id: 'food_k1', date: d(0), meal: 'breakfast', item: 'Two roti, mixed vegetables, tea without sugar', kcal: 320 },
+        {
+          id: 'food_k1',
+          date: d(0),
+          meal: 'breakfast',
+          item: 'Two roti, mixed vegetables, tea without sugar',
+          kcal: 320,
+        },
         { id: 'food_k2', date: d(0), meal: 'lunch', item: 'Rice (1 cup), dal, rui fish curry, salad', kcal: 560 },
       ],
       water: { [d(0)]: 4, [d(-1)]: 7 },
       moods: moods(today, [3, 4, 3, 4, 4]),
+      fitness: { goal: 'lose', targetWeightKg: 72, activity: 'low', daysPerWeek: 3, startedOn: d(-20) },
+      workoutsDone: [],
       savedTips: ['salt', 'walk-after-meal'],
-      accessLog: [{ at: `${d(-12)}T11:20:00`, code: '482915', doctorName: 'Dr. Mahbub Alam', action: 'added-visit' }],
+      accessLog: [{ at: `${d(-12)}T11:20:00`, code: '482915', doctorName: 'Dr. Mahmud Hasan', action: 'added-visit' }],
     },
   };
 
@@ -138,29 +183,51 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
   const rahima: SamplePatient = {
     profile: {
       id: 'pt_sample_rahima',
+      gender: 'female',
       name: 'Rahima Begum',
       phone: '01700000002',
       dob: '1998-08-20',
       bloodGroup: 'O+',
-      emergencyContact: { name: 'Jamal Hossain', phone: '01700000012' },
+      emergencyContact: { name: 'Tanvir Ahmed', phone: '01700000005' },
     },
-    summary: { en: '28 · pregnant, week 24', bn: '২৮ · গর্ভবতী, ২৪তম সপ্তাহ' },
+    summary: { en: '28 · pregnant, week 24 · wife of Tanvir', bn: '২৮ · গর্ভবতী, ২৪তম সপ্তাহ · তানভীরের স্ত্রী' },
     maternal: {
       ...EMPTY_MATERNAL_RECORD,
       pregnancies: [{ id: 'preg_rahima', lmp, edd: addDays(lmp, 280) }],
       visits: [
-        { id: 'anc_r1', pregnancyId: 'preg_rahima', kind: 'anc', date: d(-110), bpSystolic: 110, bpDiastolic: 70, weightKg: 52, hb: 11.4 },
-        { id: 'anc_r2', pregnancyId: 'preg_rahima', kind: 'anc', date: d(-30), bpSystolic: 118, bpDiastolic: 76, weightKg: 56, hb: 10.4, notes: 'Mild anaemia — iron continued.' },
+        {
+          id: 'anc_r1',
+          pregnancyId: 'preg_rahima',
+          kind: 'anc',
+          date: d(-110),
+          bpSystolic: 110,
+          bpDiastolic: 70,
+          weightKg: 52,
+          hb: 11.4,
+        },
+        {
+          id: 'anc_r2',
+          pregnancyId: 'preg_rahima',
+          kind: 'anc',
+          date: d(-30),
+          bpSystolic: 118,
+          bpDiastolic: 76,
+          weightKg: 56,
+          hb: 10.4,
+          notes: 'Mild anaemia — iron continued.',
+        },
       ],
     },
     health: {
       ...EMPTY_HEALTH_RECORD,
       importedFromProfile: true,
+      // Demo doctor-access code, valid for 30 days after the samples load.
+      grants: [demoGrant('222222')],
       visits: [
         {
           id: 'mv_r1',
           date: d(-30),
-          doctorName: 'Dr. Shirin Akhter',
+          doctorName: 'Dr. Farhana Rahman',
           facility: 'Azimpur Maternity Centre',
           reason: 'Antenatal check-up (ANC 2)',
           diagnosis: 'Normal pregnancy, mild anaemia (Hb 10.4)',
@@ -191,42 +258,93 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
   // 3. Nusrat — mother of an 8-month-old, asthma, sulfa allergy, low mood lately.
   const babyDob = d(-245);
   const nusratMeds = [
-    { id: 'med_nusrat_inhaler', name: 'Salbutamol inhaler', dose: '2 puffs', times: ['08:00', '20:00'], startOn: d(-300) },
+    {
+      id: 'med_nusrat_inhaler',
+      name: 'Salbutamol inhaler',
+      dose: '2 puffs',
+      times: ['08:00', '20:00'],
+      startOn: d(-300),
+    },
   ];
   const nusrat: SamplePatient = {
     profile: {
       id: 'pt_sample_nusrat',
+      gender: 'female',
       name: 'Nusrat Jahan',
       phone: '01700000003',
       dob: '1995-01-05',
       bloodGroup: 'A+',
       emergencyContact: { name: 'Imran Hasan', phone: '01700000013' },
     },
-    summary: { en: '31 · baby 8 months, asthma, sulfa allergy', bn: '৩১ · ৮ মাসের শিশু, হাঁপানি, সালফা অ্যালার্জি' },
+    summary: { en: '31 · baby 8 months, asthma · Karim’s daughter', bn: '৩১ · ৮ মাসের শিশু, হাঁপানি · করিমের মেয়ে' },
     maternal: {
       ...EMPTY_MATERNAL_RECORD,
       pregnancies: [{ id: 'preg_nusrat', lmp: addDays(babyDob, -275), edd: addDays(babyDob, 5), endedOn: babyDob }],
-      children: [{ id: 'child_ayaan', name: 'Ayaan', dob: babyDob, sex: 'male', birthWeightKg: 3.1, pregnancyId: 'preg_nusrat' }],
+      children: [
+        { id: 'child_ayaan', name: 'Ayaan', dob: babyDob, sex: 'male', birthWeightKg: 3.1, pregnancyId: 'preg_nusrat' },
+      ],
+      childMeds: [
+        {
+          id: 'cmed_ayaan_vitd',
+          childId: 'child_ayaan',
+          name: 'Vitamin D drops',
+          dose: '400 IU (1 drop)',
+          times: ['09:00'],
+          startOn: d(-200),
+        },
+        {
+          id: 'cmed_ayaan_zinc',
+          childId: 'child_ayaan',
+          name: 'Zinc syrup',
+          dose: '5 ml',
+          times: ['10:00', '18:00'],
+          startOn: d(-3),
+          endOn: d(7),
+          notes: 'For diarrhoea, 10 days',
+        },
+      ],
+      childDosesTaken: [
+        { medicationId: 'cmed_ayaan_vitd', date: d(-1), time: '09:00' },
+        { medicationId: 'cmed_ayaan_zinc', date: d(-1), time: '10:00' },
+        { medicationId: 'cmed_ayaan_zinc', date: d(-1), time: '18:00' },
+      ],
       growth: [
         { id: 'gr_1', childId: 'child_ayaan', date: babyDob, weightKg: 3.1 },
         { id: 'gr_2', childId: 'child_ayaan', date: addDays(babyDob, 60), weightKg: 5.4 },
         { id: 'gr_3', childId: 'child_ayaan', date: addDays(babyDob, 120), weightKg: 6.6 },
         { id: 'gr_4', childId: 'child_ayaan', date: addDays(babyDob, 210), weightKg: 7.9 },
       ],
-      doses: ['bcg', 'penta-1', 'opv-1', 'pcv-1', 'fipv-1', 'penta-2', 'opv-2', 'pcv-2', 'penta-3', 'opv-3', 'fipv-2', 'pcv-3'].map(
-        (doseId, i) => ({ childId: 'child_ayaan', doseId, givenOn: addDays(babyDob, i === 0 ? 1 : 42 + Math.floor((i - 1) / 4) * 28) }),
-      ),
+      doses: [
+        'bcg',
+        'penta-1',
+        'opv-1',
+        'pcv-1',
+        'fipv-1',
+        'penta-2',
+        'opv-2',
+        'pcv-2',
+        'penta-3',
+        'opv-3',
+        'fipv-2',
+        'pcv-3',
+      ].map((doseId, i) => ({
+        childId: 'child_ayaan',
+        doseId,
+        givenOn: addDays(babyDob, i === 0 ? 1 : 42 + Math.floor((i - 1) / 4) * 28),
+      })),
     },
     health: {
       ...EMPTY_HEALTH_RECORD,
       importedFromProfile: true,
+      // Demo doctor-access code, valid for 30 days after the samples load.
+      grants: [demoGrant('333333')],
       allergies: [{ id: 'alg_n1', substance: 'Sulfa', reaction: 'Skin rash', severity: 'moderate' }],
       conditions: [{ id: 'cond_n1', name: 'Asthma', since: '2008-01-01' }],
       visits: [
         {
           id: 'mv_n1',
           date: d(-20),
-          doctorName: 'Dr. Tahmina Sultana',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'Chattogram Medical College Hospital',
           reason: 'Wheezing at night',
           diagnosis: 'Asthma, partly controlled',
@@ -234,10 +352,23 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
           recordedBy: 'patient',
         },
       ],
-      checkups: [{ id: 'chk_n1', title: 'Full body check-up', intervalMonths: 12, specialtyId: 'medicine', lastDone: d(-300), startOn: d(-400) }],
+      checkups: [
+        {
+          id: 'chk_n1',
+          title: 'Full body check-up',
+          intervalMonths: 12,
+          specialtyId: 'medicine',
+          lastDone: d(-300),
+          startOn: d(-400),
+        },
+      ],
       medications: nusratMeds,
       dosesTaken: takenDoses(today, nusratMeds, 7, 3),
       measurements: [{ id: 'ms_n1', date: d(-20), weightKg: 61, heightCm: 158, bpSystolic: 112, bpDiastolic: 72 }],
+      food: [{ id: 'food_n1', date: d(0), meal: 'breakfast', item: 'Ruti, egg, tea', kcal: 380 }],
+      exercise: [{ id: 'ex_n1', date: d(-1), kind: 'Walk with the pram', minutes: 20 }],
+      fitness: { goal: 'fit', activity: 'low', daysPerWeek: 3, startedOn: d(-10) },
+      workoutsDone: [],
       water: { [d(0)]: 3 },
       // Several low days in a row: shows the "talk to someone" note on the Mind page.
       moods: moods(today, [3, 2, 2, 1, 2]),
@@ -255,17 +386,23 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
   const hamid: SamplePatient = {
     profile: {
       id: 'pt_sample_hamid',
+      gender: 'male',
       name: 'Abdul Hamid',
       phone: '01700000004',
-      dob: '1959-11-30',
+      dob: '1944-02-18',
       bloodGroup: 'AB+',
-      emergencyContact: { name: 'Rashed Hamid', phone: '01700000014' },
+      emergencyContact: { name: 'Abdul Karim', phone: '01700000001' },
     },
-    summary: { en: '67 · heart disease, 4 daily medicines', bn: '৬৭ · হৃদরোগ, প্রতিদিন ৪টি ওষুধ' },
+    summary: {
+      en: '82 · heart disease, 4 daily medicines · Karim’s father',
+      bn: '৮২ · হৃদরোগ, প্রতিদিন ৪টি ওষুধ · করিমের বাবা',
+    },
     maternal: EMPTY_MATERNAL_RECORD,
     health: {
       ...EMPTY_HEALTH_RECORD,
       importedFromProfile: true,
+      // Demo doctor-access code, valid for 30 days after the samples load.
+      grants: [demoGrant('444444')],
       allergies: [{ id: 'alg_h1', substance: 'Codeine', reaction: 'Vomiting, dizziness', severity: 'moderate' }],
       conditions: [
         { id: 'cond_h1', name: 'Coronary heart disease (stent 2024)', since: '2024-05-10' },
@@ -291,7 +428,7 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         {
           id: 'mv_h2',
           date: d(-60),
-          doctorName: 'Dr. Mahbub Alam',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'Chamber, Mirpur',
           reason: 'Acidity, stomach pain',
           diagnosis: 'Gastritis',
@@ -300,8 +437,22 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
         },
       ],
       checkups: [
-        { id: 'chk_h1', title: 'Heart check-up (ECG, echo)', intervalMonths: 6, specialtyId: 'cardiology', lastDone: d(-150), startOn: d(-700) },
-        { id: 'chk_h2', title: 'Eye check-up', intervalMonths: 12, searchHint: 'eye', lastDone: d(-380), startOn: d(-700) },
+        {
+          id: 'chk_h1',
+          title: 'Heart check-up (ECG, echo)',
+          intervalMonths: 6,
+          specialtyId: 'cardiology',
+          lastDone: d(-150),
+          startOn: d(-700),
+        },
+        {
+          id: 'chk_h2',
+          title: 'Eye check-up',
+          intervalMonths: 12,
+          searchHint: 'eye',
+          lastDone: d(-380),
+          startOn: d(-700),
+        },
       ],
       medications: hamidMeds,
       dosesTaken: [
@@ -323,23 +474,29 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
   const tanvir: SamplePatient = {
     profile: {
       id: 'pt_sample_tanvir',
+      gender: 'male',
       name: 'Tanvir Ahmed',
       phone: '01700000005',
       dob: '2002-07-14',
       bloodGroup: 'O-',
-      emergencyContact: { name: 'Shahana Ahmed', phone: '01700000015' },
+      emergencyContact: { name: 'Rahima Begum', phone: '01700000002' },
     },
-    summary: { en: '24 · healthy, BMI 29 — weight-loss plan', bn: '২৪ · সুস্থ, BMI ২৯ — ওজন কমানোর পরিকল্পনা' },
+    summary: {
+      en: '24 · fitness plan to lose weight · Rahima’s husband',
+      bn: '২৪ · ওজন কমানোর ফিটনেস প্ল্যান · রহিমার স্বামী',
+    },
     maternal: EMPTY_MATERNAL_RECORD,
     health: {
       ...EMPTY_HEALTH_RECORD,
       importedFromProfile: true,
+      // Demo doctor-access code, valid for 30 days after the samples load.
+      grants: [demoGrant('555555')],
       allergies: [{ id: 'alg_t1', substance: 'Peanuts', reaction: 'Itching', severity: 'mild' }],
       visits: [
         {
           id: 'mv_t1',
           date: d(-200),
-          doctorName: 'Dr. Sadia Islam',
+          doctorName: 'Dr. Mahmud Hasan',
           facility: 'University Medical Centre',
           reason: 'Annual check-up',
           diagnosis: 'Overweight; blood tests normal',
@@ -349,7 +506,16 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
           recordedBy: 'patient',
         },
       ],
-      checkups: [{ id: 'chk_t1', title: 'Full body check-up', intervalMonths: 12, specialtyId: 'medicine', lastDone: d(-200), startOn: d(-400) }],
+      checkups: [
+        {
+          id: 'chk_t1',
+          title: 'Full body check-up',
+          intervalMonths: 12,
+          specialtyId: 'medicine',
+          lastDone: d(-200),
+          startOn: d(-400),
+        },
+      ],
       measurements: [
         { id: 'ms_t1', date: d(-90), weightKg: 88, heightCm: 172 },
         { id: 'ms_t2', date: d(-45), weightKg: 87 },
@@ -368,8 +534,77 @@ export function buildSamplePatients(today: ISODate): SamplePatient[] {
       water: { [d(0)]: 5, [d(-1)]: 8 },
       moods: moods(today, [5, 4, 4, 5, 4, 3, 4]),
       savedTips: ['sugary-drinks', 'stairs', 'half-plate'],
+      fitness: { goal: 'lose', targetWeightKg: 74, activity: 'medium', daysPerWeek: 5, startedOn: d(-45) },
+      workoutsDone: [-1, -2, -3, -4, -6, -7].flatMap((o) =>
+        ['walk', 'skip', 'stretch', 'squat', 'lunge', 'plank', 'pushup', 'dip', 'situp', 'jog'].map((itemId) => ({
+          date: d(o),
+          itemId,
+        })),
+      ),
     },
   };
 
   return [karim, rahima, nusrat, hamid, tanvir];
+}
+
+/**
+ * Sample family links: Tanvir and Rahima are married (he follows her
+ * pregnancy). One family: Hamid (82) → his son Karim, who tracks his health →
+ * Karim's children Tanvir and Nusrat; Rahima is Tanvir's wife and has asked
+ * to connect with Nusrat as her sister.
+ */
+export function buildSampleFamily(): FamilyLink[] {
+  return [
+    {
+      id: 'fam_sample_tanvir_rahima',
+      fromId: 'pt_sample_tanvir',
+      toId: 'pt_sample_rahima',
+      relation: 'spouse',
+      status: 'accepted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'fam_sample_nusrat_karim',
+      fromId: 'pt_sample_nusrat',
+      toId: 'pt_sample_karim',
+      relation: 'parent',
+      status: 'accepted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      // Karim keeps an eye on his 82-year-old father's medicines and check-ups.
+      id: 'fam_sample_karim_hamid',
+      fromId: 'pt_sample_karim',
+      toId: 'pt_sample_hamid',
+      relation: 'parent',
+      status: 'accepted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'fam_sample_tanvir_karim',
+      fromId: 'pt_sample_tanvir',
+      toId: 'pt_sample_karim',
+      relation: 'parent',
+      status: 'accepted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      // Rahima (pregnant) is Karim's daughter-in-law: Tanvir's wife.
+      id: 'fam_sample_karim_rahima',
+      fromId: 'pt_sample_karim',
+      toId: 'pt_sample_rahima',
+      relation: 'other',
+      status: 'accepted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      // Waiting for Nusrat to accept, so the request card shows.
+      id: 'fam_sample_rahima_nusrat',
+      fromId: 'pt_sample_rahima',
+      toId: 'pt_sample_nusrat',
+      relation: 'sibling',
+      status: 'pending',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+  ];
 }

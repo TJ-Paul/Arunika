@@ -1,5 +1,6 @@
 /** Data model for the Mother & Newborn module. */
 import type { ID } from '../types';
+import type { DoseTaken, Medication } from '../health/types';
 import type { ISODate } from '@/lib/dates';
 
 export interface Pregnancy {
@@ -54,13 +55,20 @@ export interface VaccineDose {
   givenOn: ISODate;
 }
 
-/** Everything the module stores for one patient (mother). */
+/** A medicine (drops, syrup, vitamins) a child takes at fixed times. */
+export interface ChildMedication extends Medication {
+  childId: ID;
+}
+
+/** Everything the module stores for one patient (parent). */
 export interface MaternalRecord {
   pregnancies: Pregnancy[];
   visits: CareVisit[];
   children: Child[];
   growth: GrowthEntry[];
   doses: VaccineDose[];
+  childMeds: ChildMedication[];
+  childDosesTaken: DoseTaken[];
 }
 
 export const EMPTY_MATERNAL_RECORD: MaternalRecord = {
@@ -69,4 +77,6 @@ export const EMPTY_MATERNAL_RECORD: MaternalRecord = {
   children: [],
   growth: [],
   doses: [],
+  childMeds: [],
+  childDosesTaken: [],
 };

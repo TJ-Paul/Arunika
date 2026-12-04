@@ -304,4 +304,5 @@ export function VisitCard({ visit, actions }: { visit: MedicalVisit; actions?: R
 }
 
 /** Newest first. */
-export const byDateDesc = <T extends { date: string }>(list: T[]) => [...list].sort((a, b) => b.date.localeCompare(a.date));
+export const byDateDesc = <T extends { date: string }>(list: T[]) =>
+  [...list].sort((a, b) => b.date.localeCompare(a.date));

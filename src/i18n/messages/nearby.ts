@@ -120,8 +120,8 @@ export const nearbyBn: Record<keyof typeof nearbyEn, string> = {
 
   // ---- "Near me": geolocation ----
   'nearby.locating': 'অবস্থান খোঁজা হচ্ছে…',
-  'nearby.updateLocation': '↻ আমার অবস্থান আপডেট করুন',
-  'nearby.useLocation': '📍 আমার অবস্থান ব্যবহার করুন',
+  'nearby.updateLocation': '↻ অবস্থান আপডেট করুন',
+  'nearby.useLocation': '📍 অবস্থান ব্যবহার করুন',
   'nearby.locationDenied':
     'অবস্থান জানার অনুমতি দেওয়া হয়নি। ব্রাউজারে অনুমতি দিন, অথবা “অন্য জায়গার কাছে” ব্যবহার করুন।',
   'nearby.locationUnavailable': 'এই মুহূর্তে আপনার অবস্থান পাওয়া যাচ্ছে না।',

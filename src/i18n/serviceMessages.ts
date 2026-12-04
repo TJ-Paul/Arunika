@@ -57,6 +57,16 @@ const MESSAGES_BN: Record<string, string> = {
     'এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।',
   'That mobile number and password don’t match.': 'মোবাইল নম্বর আর পাসওয়ার্ড মিলছে না।',
   'Something went wrong. Please try again.': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+  // fitness
+  'Choose 3 to 6 training days a week.': 'সপ্তাহে ৩ থেকে ৬ দিন বেছে নিন।',
+  'Please enter an exercise.': 'ব্যায়ামের নাম লিখুন।',
+  'Set up a fitness plan first.': 'আগে ফিটনেস প্ল্যান তৈরি করুন।',
+  // familyService
+  'No account uses this mobile number on Arunika yet.': 'এই মোবাইল নম্বরে অরুণিকায় এখনো কোনো অ্যাকাউন্ট নেই।',
+  'That is your own number.': 'এটি আপনার নিজের নম্বর।',
+  'You are already connected to this person (or a request is waiting).':
+    'এই ব্যক্তির সঙ্গে আপনি আগেই যুক্ত (অথবা অনুরোধ অপেক্ষায় আছে)।',
+  'You are not connected to this person.': 'এই ব্যক্তির সঙ্গে আপনি যুক্ত নন।',
 };
 
 /** Shows a service message in the current UI language (Bangla if we have it). */

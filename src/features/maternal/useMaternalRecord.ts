@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUndo } from '@/components/Undo';
 import { useProfile } from '@/app/ProfileContext';
 import type { MaternalRecord } from '@/domain/maternal/types';
 import { useAsync } from '@/hooks/useAsync';
@@ -14,6 +15,7 @@ export function useMaternalRecord() {
   const { profile } = useProfile();
   const state = useAsync(async () => (profile ? services.maternal.load(profile.id) : undefined), [profile?.id]);
   const [error, setError] = useState<string>();
+  const offerUndo = useUndo();
 
   /** Runs a write; returns true on success. */
   async function run(write: (patientId: string) => Promise<MaternalRecord>): Promise<boolean> {
@@ -32,5 +34,19 @@ export function useMaternalRecord() {
     }
   }
 
-  return { profile, record: state.data, loading: state.loading, error, run };
+  /** Runs a delete and offers Undo, which puts the previous record back. */
+  async function remove(write: (patientId: string) => Promise<MaternalRecord>): Promise<boolean> {
+    const before = state.data;
+    const ok = await run(write);
+    if (ok && before && profile) {
+      const id = profile.id;
+      offerUndo(async () => {
+        await services.maternal.restore(id, before);
+        state.reload();
+      });
+    }
+    return ok;
+  }
+
+  return { profile, record: state.data, remove, loading: state.loading, error, run };
 }

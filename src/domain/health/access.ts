@@ -36,4 +36,4 @@ export const findLiveGrant = (grants: AccessGrant[], code: string, now: Date) =>
 
 /** Whole minutes left (at least 0). */
 export const minutesLeft = (g: AccessGrant, now: Date) =>
-  Math.max(0, Math.ceil((new Date(g.expiresAt).getTime() - now.getTime()) / 60_000));
+  Math.min(CODE_VALID_MINUTES, Math.max(0, Math.ceil((new Date(g.expiresAt).getTime() - now.getTime()) / 60_000)));

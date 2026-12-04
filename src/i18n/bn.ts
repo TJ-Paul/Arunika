@@ -4,6 +4,7 @@ import { nearbyBn } from './messages/nearby';
 import { directoryBn } from './messages/directory';
 import { personalBn } from './messages/personal';
 import { healthBn } from './messages/health';
+import { familyBn } from './messages/family';
 
 /**
  * Bangla UI text. Typed as Record<MessageKey, string>, so a missing
@@ -98,6 +99,9 @@ export const bn: Record<MessageKey, string> = {
   'common.back': 'ফিরে যান',
   'common.save': 'সংরক্ষণ করুন',
   'common.cancel': 'বাতিল',
+  'common.deleted': 'মুছে ফেলা হয়েছে',
+  'common.undo': 'ফিরিয়ে আনুন',
+  'common.confirmDelete': 'নিশ্চিত? আবার চাপুন',
   'badge.sample': 'নমুনা তথ্য',
   'badge.sampleTitle': 'কাল্পনিক ডেমো তথ্য',
   'badge.public': 'পাবলিক তালিকা',
@@ -135,4 +139,5 @@ export const bn: Record<MessageKey, string> = {
   ...directoryBn,
   ...personalBn,
   ...healthBn,
+  ...familyBn,
 };

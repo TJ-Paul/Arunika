@@ -1,6 +1,6 @@
+import { ConfirmButton } from '@/components/Undo';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { EmptyState, PageHeader } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { timesFromNotation } from '@/domain/health/meds';
 import type { Severity } from '@/domain/health/types';
 import type { MessageKey } from '@/i18n/en';
@@ -15,13 +15,15 @@ const SEVERITIES: Severity[] = ['mild', 'moderate', 'severe'];
 /** Medical history: allergies, long-term conditions and past visits with prescriptions. */
 export function RecordsPage() {
   const { t } = useLanguage();
-  const { profile, record, error, run } = useHealthRecord();
+  const { profile, record, error, run, remove } = useHealthRecord();
   const [adding, setAdding] = useState(false);
   const [substance, setSubstance] = useState('');
   const [reaction, setReaction] = useState('');
   const [severity, setSeverity] = useState<Severity>('moderate');
   const [condition, setCondition] = useState('');
   const [since, setSince] = useState('');
+  const [addingAllergy, setAddingAllergy] = useState(false);
+  const [addingCondition, setAddingCondition] = useState(false);
 
   if (!profile) return <NeedProfile />;
   if (!record) return <p className="muted">{t('common.loading')}</p>;
@@ -34,6 +36,7 @@ export function RecordsPage() {
     if (ok) {
       setSubstance('');
       setReaction('');
+      setAddingAllergy(false);
     }
   };
   const addCondition = async (e: FormEvent) => {
@@ -41,6 +44,7 @@ export function RecordsPage() {
     if (await run((id) => services.health.addCondition(id, { name: condition, since: since || undefined }))) {
       setCondition('');
       setSince('');
+      setAddingCondition(false);
     }
   };
 
@@ -65,11 +69,6 @@ export function RecordsPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('health.rec.title')}
-        subtitle={t('health.rec.subtitle')}
-        actions={<Link to="/health/share">{t('health.dash.share')} →</Link>}
-      />
       {error && <p className="error">{error}</p>}
 
       <div className="grid-2">
@@ -84,44 +83,58 @@ export function RecordsPage() {
                     <strong>{a.substance}</strong> · {t(`health.sev.${a.severity}` as MessageKey)}
                     {a.reaction && ` · ${a.reaction}`}
                   </span>
-                  <button
-                    type="button"
+                  <ConfirmButton
                     className="link"
-                    aria-label={`${t('health.remove')} ${a.substance}`}
-                    onClick={() => run((id) => services.health.removeAllergy(id, a.id))}
+                    ariaLabel={`${t('health.remove')} ${a.substance}`}
+                    onConfirm={() => remove((id) => services.health.removeAllergy(id, a.id))}
                   >
                     ✕
-                  </button>
+                  </ConfirmButton>
                 </li>
               ))}
             </ul>
           )}
-          <form className="form inline-form" onSubmit={addAllergy}>
-            <label className="field">
-              <span>{t('health.rec.substance')}</span>
-              <input
-                value={substance}
-                placeholder={t('health.rec.substanceHint')}
-                onChange={(e) => setSubstance(e.target.value)}
-                required
-              />
-            </label>
-            <label className="field">
-              <span>{t('health.rec.reaction')}</span>
-              <input value={reaction} placeholder={t('health.rec.reactionHint')} onChange={(e) => setReaction(e.target.value)} />
-            </label>
-            <label className="field">
-              <span>{t('health.rec.severity')}</span>
-              <select value={severity} onChange={(e) => setSeverity(e.target.value as Severity)}>
-                {SEVERITIES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`health.sev.${s}` as MessageKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit">{t('health.add')}</button>
-          </form>
+          {!addingAllergy ? (
+            <button type="button" className="add-toggle" onClick={() => setAddingAllergy(true)}>
+              + {t('health.rec.addAllergy')}
+            </button>
+          ) : (
+            <form className="form inline-form" onSubmit={addAllergy}>
+              <label className="field">
+                <span>{t('health.rec.substance')}</span>
+                <input
+                  value={substance}
+                  placeholder={t('health.rec.substanceHint')}
+                  onChange={(e) => setSubstance(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.rec.reaction')}</span>
+                <input
+                  value={reaction}
+                  placeholder={t('health.rec.reactionHint')}
+                  onChange={(e) => setReaction(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.rec.severity')}</span>
+                <select value={severity} onChange={(e) => setSeverity(e.target.value as Severity)}>
+                  {SEVERITIES.map((s) => (
+                    <option key={s} value={s}>
+                      {t(`health.sev.${s}` as MessageKey)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="row">
+                <button type="submit">{t('health.add')}</button>
+                <button type="button" className="secondary" onClick={() => setAddingAllergy(false)}>
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </form>
+          )}
         </Section>
 
         <Section title={t('health.rec.conditions')}>
@@ -135,34 +148,44 @@ export function RecordsPage() {
                     <strong>{c.name}</strong>
                     {c.since && ` · ${t('health.rec.since')} ${formatDate(c.since)}`}
                   </span>
-                  <button
-                    type="button"
+                  <ConfirmButton
                     className="link"
-                    aria-label={`${t('health.remove')} ${c.name}`}
-                    onClick={() => run((id) => services.health.removeCondition(id, c.id))}
+                    ariaLabel={`${t('health.remove')} ${c.name}`}
+                    onConfirm={() => remove((id) => services.health.removeCondition(id, c.id))}
                   >
                     ✕
-                  </button>
+                  </ConfirmButton>
                 </li>
               ))}
             </ul>
           )}
-          <form className="form inline-form" onSubmit={addCondition}>
-            <label className="field">
-              <span>{t('health.rec.condition')}</span>
-              <input
-                value={condition}
-                placeholder={t('health.rec.conditionHint')}
-                onChange={(e) => setCondition(e.target.value)}
-                required
-              />
-            </label>
-            <label className="field">
-              <span>{t('health.rec.since')}</span>
-              <input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
-            </label>
-            <button type="submit">{t('health.add')}</button>
-          </form>
+          {!addingCondition ? (
+            <button type="button" className="add-toggle" onClick={() => setAddingCondition(true)}>
+              + {t('health.rec.addCondition')}
+            </button>
+          ) : (
+            <form className="form inline-form" onSubmit={addCondition}>
+              <label className="field">
+                <span>{t('health.rec.condition')}</span>
+                <input
+                  value={condition}
+                  placeholder={t('health.rec.conditionHint')}
+                  onChange={(e) => setCondition(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>{t('health.rec.since')}</span>
+                <input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
+              </label>
+              <div className="row">
+                <button type="submit">{t('health.add')}</button>
+                <button type="button" className="secondary" onClick={() => setAddingCondition(false)}>
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </form>
+          )}
         </Section>
       </div>
 
@@ -193,13 +216,12 @@ export function RecordsPage() {
                 key={v.id}
                 visit={v}
                 actions={
-                  <button
-                    type="button"
+                  <ConfirmButton
                     className="link"
-                    onClick={() => run((id) => services.health.removeVisit(id, v.id))}
+                    onConfirm={() => remove((id) => services.health.removeVisit(id, v.id))}
                   >
                     {t('health.remove')}
-                  </button>
+                  </ConfirmButton>
                 }
               />
             ))}
